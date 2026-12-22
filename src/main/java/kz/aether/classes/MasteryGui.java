@@ -32,7 +32,7 @@ public final class MasteryGui {
         for (int i = 1; i <= 5; i++) {
             boolean unlocked = i <= season;
             boolean current = i == season;
-            Material icon = unlocked ? seasonIcon(pc, i) : Material.GRAY_DYE;
+            Material icon = unlocked ? Material.AMETHYST_SHARD : Material.GRAY_DYE;
             List<String> lore = new ArrayList<>();
             lore.add(unlocked ? ChatColor.GREEN + "Открыт" : ChatColor.DARK_GRAY + "Пока закрыт");
             if (current) lore.add(ChatColor.AQUA + "Твой сезон • уровень " + level + "/10");
@@ -40,9 +40,9 @@ public final class MasteryGui {
             lore.add(ChatColor.GRAY + perk(pc, i));
             if (i == 1) lore.add(ChatColor.DARK_GRAY + "Пассивный бонус усиливается");
             if (i == 2) lore.add(ChatColor.DARK_GRAY + "Открывается особый эффект класса");
-            inv.setItem(SEASON_SLOTS[i - 1], item(icon,
-                    (current ? ChatColor.AQUA + "◆ " : unlocked ? ChatColor.GREEN + "✦ " : ChatColor.DARK_GRAY + "◇ ")
-                            + ChatColor.WHITE + "Сезон " + i, lore));
+            String name = (current ? ChatColor.AQUA + "◆ " : unlocked ? ChatColor.GREEN + "✦ " : ChatColor.DARK_GRAY + "◇ ")
+                    + ChatColor.WHITE + "Сезон " + i;
+            inv.setItem(SEASON_SLOTS[i - 1], unlocked ? seasonItem(pc, i, name, lore) : item(icon, name, lore));
         }
         int filledSegments = (level * 9 + 9) / 10;
         for (int i = 0; i < 9; i++) {
@@ -75,14 +75,15 @@ public final class MasteryGui {
         }
         for (int slot : new int[]{10, 16, 28, 34}) inv.setItem(slot, item(Material.AMETHYST_SHARD, ChatColor.LIGHT_PURPLE + "✧"));
     }
-    private static Material seasonIcon(PlayerClass pc, int season) {
-        return switch (pc) {
-            case WARRIOR -> new Material[]{Material.IRON_SWORD, Material.SHIELD, Material.IRON_AXE, Material.FIRE_CHARGE, Material.NETHERITE_SWORD}[season - 1];
-            case HUNTER -> new Material[]{Material.BOW, Material.SPYGLASS, Material.ARROW, Material.CROSSBOW, Material.TARGET}[season - 1];
-            case ALCHEMIST -> new Material[]{Material.BREWING_STAND, Material.POTION, Material.FERMENTED_SPIDER_EYE, Material.GLOWSTONE, Material.DRAGON_BREATH}[season - 1];
-            case EXPLORER -> new Material[]{Material.COMPASS, Material.FEATHER, Material.LANTERN, Material.ENDER_EYE, Material.ELYTRA}[season - 1];
-            case BLACKSMITH -> new Material[]{Material.ANVIL, Material.IRON_INGOT, Material.DIAMOND, Material.SMITHING_TABLE, Material.NETHERITE_INGOT}[season - 1];
-        };
+    private static ItemStack seasonItem(PlayerClass pc, int season, String name, List<String> lore) {
+        int classIndex = pc.ordinal() + 1;
+        ItemStack stack = item(Material.AMETHYST_SHARD, name, lore);
+        ItemMeta meta = stack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(classIndex * 100 + season);
+            stack.setItemMeta(meta);
+        }
+        return stack;
     }
     private static String perk(PlayerClass pc, int season) {
         return switch (pc) {
