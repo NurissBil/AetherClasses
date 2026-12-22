@@ -1,14 +1,8 @@
 mastery:
-  # Суммарные очки для открытия сезонов 1–5
-  season-thresholds: [0, 100, 300, 600, 1000]
-  points:
-    warrior:
-      kill: 2
-    hunter:
-      arrow-hit: 1
-    alchemist:
-      potion-drink: 2
-    explorer:
-      new-chunk: 1
-    blacksmith:
-      anvil: 3
+  gain:
+    warrior-mob: 1
+    warrior-player: 3
+    hunter-hit: 1
+    alchemist-potion: 1
+    explorer-chunk: 1
+    blacksmith-repair: 1
