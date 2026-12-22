@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -11,104 +12,131 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Themed mastery screen. Paper's native plugin UI is an inventory window. */
 public final class MasteryGui {
-    private static final String TITLE = ChatColor.DARK_AQUA + "✦  " + ChatColor.AQUA + "МАСТЕРСТВО" + ChatColor.DARK_AQUA + "  ✦";
-    private static final int[] SEASON_SLOTS = {20, 22, 24, 30, 32};
-    private MasteryGui() {}
+    private static final String TITLE=ChatColor.DARK_AQUA+"✦ "+ChatColor.AQUA+"ДРЕВО МАСТЕРСТВА"+ChatColor.DARK_AQUA+" ✦";
+    private static final int[] STEP_SLOTS={20,22,24,30,32};
+    private static final int[] ABILITY_SLOTS={20,22,24};
+    private MasteryGui(){}
 
-    public static void open(Player player, ClassManager classes, MasteryManager mastery) {
-        PlayerClass pc = classes.getClass(player);
-        if (pc == null) return;
-        MenuHolder holder = new MenuHolder();
-        Inventory inv = Bukkit.createInventory(holder, 54, TITLE);
-        holder.inventory = inv;
-        paintFrame(inv);
-        int season = mastery.getSeason(player), level = mastery.getLevel(player);
-        inv.setItem(4, item(pc.getIcon(), ChatColor.AQUA + "Путь: " + ChatColor.WHITE + ChatColor.stripColor(pc.getDisplayName()),
-                List.of(ChatColor.GRAY + "Сезон " + season + "  •  внутренний уровень " + level + "/10",
-                        ChatColor.DARK_GRAY + "Всего мастерства: " + mastery.getPoints(player),
-                        ChatColor.GRAY + "Уровни усиливают пассивные бонусы класса.")));
-        for (int i = 1; i <= 5; i++) {
-            boolean unlocked = i <= season;
-            boolean current = i == season;
-            Material icon = unlocked ? Material.AMETHYST_SHARD : Material.GRAY_DYE;
-            List<String> lore = new ArrayList<>();
-            lore.add(unlocked ? ChatColor.GREEN + "Открыт" : ChatColor.DARK_GRAY + "Пока закрыт");
-            if (current) lore.add(ChatColor.AQUA + "Твой сезон • уровень " + level + "/10");
+    public static void open(Player player,ClassManager classes,MasteryManager mastery){openHome(player,classes,mastery);}
+    private static void openHome(Player player,ClassManager classes,MasteryManager mastery){
+        PlayerClass pc=classes.getClass(player);if(pc==null)return;
+        MenuHolder holder=new MenuHolder(0);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv);
+        inv.setItem(4,item(pc.getIcon(),ChatColor.AQUA+"ТВОЙ ПУТЬ",
+                List.of(ChatColor.WHITE+ChatColor.stripColor(pc.getDisplayName()),ChatColor.GRAY+"Очки мастерства: "+mastery.getBalance(player),
+                        ChatColor.DARK_GRAY+"Заработано всего: "+mastery.getEarned(player))));
+        for(int tier=1;tier<=5;tier++){
+            boolean unlocked=mastery.isTierUnlocked(player,tier);
+            boolean available=mastery.getEarned(player)>=SkillCatalog.earnedRequirement(tier);
+            List<String> lore=new ArrayList<>();
+            lore.add(unlocked?ChatColor.GREEN+"Открыта":available?ChatColor.YELLOW+"Можно открыть":"§8Закрыта");
             lore.add("");
-            lore.add(ChatColor.GRAY + perk(pc, i));
-            if (i == 1) lore.add(ChatColor.DARK_GRAY + "Пассивный бонус усиливается");
-            if (i == 2) lore.add(ChatColor.DARK_GRAY + "Открывается особый эффект класса");
-            String name = (current ? ChatColor.AQUA + "◆ " : unlocked ? ChatColor.GREEN + "✦ " : ChatColor.DARK_GRAY + "◇ ")
-                    + ChatColor.WHITE + "Сезон " + i;
-            inv.setItem(SEASON_SLOTS[i - 1], unlocked ? seasonItem(pc, i, name, lore) : item(icon, name, lore));
+            lore.add(ChatColor.GRAY+"Способности: 2 пассивные, 1 активная");
+            lore.add(ChatColor.GRAY+"Нужно заработать всего: "+SkillCatalog.earnedRequirement(tier));
+            if(tier>1)lore.add(ChatColor.GRAY+"Цена открытия: "+SkillCatalog.unlockFee(tier)+" очков");
+            if(!unlocked)lore.add(ChatColor.DARK_GRAY+"Нажми, чтобы посмотреть требования");
+            int model=(pc.ordinal()+1)*100+tier;
+            inv.setItem(STEP_SLOTS[tier-1],customItem(Material.AMETHYST_SHARD,model,
+                    (unlocked?ChatColor.GREEN+"◆ ":ChatColor.DARK_GRAY+"◇ ")+ChatColor.WHITE+"Ступень "+tier+" · "+SkillCatalog.tierName(tier),lore));
         }
-        int filledSegments = (level * 9 + 9) / 10;
-        for (int i = 0; i < 9; i++) {
-            boolean reached = i < filledSegments;
-            Material bar = reached ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
-            inv.setItem(36 + i, item(bar, (reached ? ChatColor.GREEN : ChatColor.GRAY) + "Ход мастерства",
-                    List.of(ChatColor.GRAY + "Уровень " + level + " из 10")));
-        }
-        int remaining = mastery.pointsToNextLevel(player);
-        inv.setItem(49, item(Material.EXPERIENCE_BOTTLE, ChatColor.GREEN + "Следующая ступень",
-                List.of(ChatColor.GRAY + "Очков мастерства: " + mastery.getPoints(player),
-                        remaining == 0 ? ChatColor.GOLD + "Максимальный уровень сезона"
-                                : ChatColor.AQUA + "Осталось набрать: " + remaining,
-                        ChatColor.DARK_GRAY + "Боевые и ремесленные дела дают очки.")));
-        inv.setItem(50, item(Material.WRITABLE_BOOK, ChatColor.YELLOW + "Как растёт мастерство",
-                List.of(ChatColor.GRAY + "Воин — побеждай противников",
-                        ChatColor.GRAY + "Охотник — попадай стрелами",
-                        ChatColor.GRAY + "Алхимик — пей свои зелья",
-                        ChatColor.GRAY + "Исследователь — открывай чанки",
-                        ChatColor.GRAY + "Кузнец — чини предметы")));
+        inv.setItem(49,item(Material.EXPERIENCE_BOTTLE,ChatColor.GOLD+"Как получать мастерство",
+                List.of(ChatColor.GRAY+"Воин: естественные мобы и игроки",
+                        ChatColor.GRAY+"Охотник: точные попадания",
+                        ChatColor.GRAY+"Алхимик: выпитые зелья",
+                        ChatColor.GRAY+"Исследователь: новые чанки",
+                        ChatColor.GRAY+"Кузнец: ремонт на наковальне",
+                        ChatColor.DARK_GRAY+"Фермы ограничены лимитами и повторами.")));
         player.openInventory(inv);
     }
-
-    private static void paintFrame(Inventory inv) {
-        for (int slot = 0; slot < inv.getSize(); slot++) {
-            inv.setItem(slot, backgroundTile(slot));
+    private static void openStep(Player player,int tier,ClassManager classes,MasteryManager mastery){
+        PlayerClass pc=classes.getClass(player);if(pc==null)return;
+        MenuHolder holder=new MenuHolder(tier);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv);
+        boolean unlocked=mastery.isTierUnlocked(player,tier);
+        inv.setItem(4,item(pc.getIcon(),ChatColor.AQUA+"СТУПЕНЬ "+tier+" · "+SkillCatalog.tierName(tier).toUpperCase(),
+                List.of(ChatColor.GRAY+"Очки: "+mastery.getBalance(player),
+                        ChatColor.DARK_GRAY+"Всего заработано: "+mastery.getEarned(player),
+                        ChatColor.GRAY+"Открой способности и улучшай их.")));
+        List<SkillCatalog.Ability> abilities=SkillCatalog.forClass(pc,tier);
+        for(int i=0;i<abilities.size();i++){
+            SkillCatalog.Ability ability=abilities.get(i);int level=mastery.getNodeLevel(player,ability.id());
+            boolean active=ability.active();List<String> lore=new ArrayList<>();
+            lore.add((active?ChatColor.LIGHT_PURPLE+"АКТИВНАЯ":ChatColor.AQUA+"ПАССИВНАЯ"));
+            lore.add(ChatColor.GRAY+ability.description());lore.add("");
+            if(!unlocked) lore.add(ChatColor.DARK_GRAY+"Сначала открой эту ступень.");
+            else if(level==0){lore.add(ChatColor.YELLOW+"Не открыта");lore.add(ChatColor.GRAY+"Открыть: "+ability.unlockCost()+" очков");}
+            else {
+                lore.add(ChatColor.GREEN+"Уровень "+level+"/"+ability.maxLevel());
+                if(level<ability.maxLevel())lore.add(ChatColor.GRAY+"Следующее улучшение: "+ability.upgradeCost(level)+" очков");
+                else lore.add(ChatColor.GOLD+"Максимальный уровень");
+                if(active)lore.add(ChatColor.LIGHT_PURPLE+"ПКМ — использовать · ЛКМ — улучшить");
+                else lore.add(ChatColor.DARK_GRAY+"ЛКМ — улучшить");
+            }
+            Material icon=active?Material.ENDER_EYE:(i==0?pc.getIcon():Material.SHIELD);
+            inv.setItem(ABILITY_SLOTS[i],item(icon,(level>0?ChatColor.GREEN:ChatColor.WHITE)+ability.name(),lore));
         }
-        for (int slot : new int[]{10, 16, 28, 34}) inv.setItem(slot, item(Material.AMETHYST_SHARD, ChatColor.LIGHT_PURPLE + "✧"));
+        inv.setItem(45,item(Material.ARROW,ChatColor.YELLOW+"← Назад к ступеням",
+                List.of(ChatColor.GRAY+"Вернуться в главное меню.")));
+        if(!unlocked){
+            boolean can=mastery.canUnlockTier(player,tier);
+            inv.setItem(49,item(can?Material.LIME_DYE:Material.GRAY_DYE,
+                    can?ChatColor.GREEN+"Открыть ступень":ChatColor.GRAY+"Ступень пока закрыта",
+                    List.of(ChatColor.GRAY+"Нужно заработать: "+SkillCatalog.earnedRequirement(tier),
+                            ChatColor.GRAY+"Цена: "+SkillCatalog.unlockFee(tier)+" очков",
+                            ChatColor.GRAY+"У тебя заработано: "+mastery.getEarned(player),
+                            ChatColor.GRAY+"Баланс: "+mastery.getBalance(player),
+                            can?ChatColor.GREEN+"Нажми, чтобы открыть.":ChatColor.DARK_GRAY+"Продолжай выполнять дела класса.")));
+        }else inv.setItem(49,item(Material.BOOK,ChatColor.GOLD+"Развитие ступени",
+                List.of(ChatColor.GRAY+"Трать очки на способности.",
+                        ChatColor.GRAY+"Пассивные навыки улучшаются до 5 раз.",
+                        ChatColor.GRAY+"Активные — до 2 уровней.",
+                        ChatColor.DARK_GRAY+"Цена растёт после каждой покупки.")));
+        player.openInventory(inv);
     }
-    private static ItemStack seasonItem(PlayerClass pc, int season, String name, List<String> lore) {
-        int classIndex = pc.ordinal() + 1;
-        ItemStack stack = item(Material.AMETHYST_SHARD, name, lore);
-        ItemMeta meta = stack.getItemMeta();
-        if (meta != null) {
-            meta.setCustomModelData(classIndex * 100 + season);
-            stack.setItemMeta(meta);
+    public static void handleClick(Player player,MenuHolder holder,int slot,ClickType click,
+                                   ClassManager classes,MasteryManager mastery){
+        if(holder.stage==0){
+            for(int tier=1;tier<=5;tier++)if(slot==STEP_SLOTS[tier-1]){
+                if(tier==1||mastery.isTierUnlocked(player,tier)){openStep(player,tier,classes,mastery);return;}
+                if(mastery.canUnlockTier(player,tier)){mastery.unlockTier(player,tier);openStep(player,tier,classes,mastery);}
+                else openStep(player,tier,classes,mastery);
+                return;
+            }
+            return;
         }
-        return stack;
-    }
-    private static String perk(PlayerClass pc, int season) {
-        return switch (pc) {
-            case WARRIOR -> season == 2 ? "После победы ненадолго ускоряет восстановление здоровья." : "Урон в ближнем бою растёт с каждым внутренним уровнем.";
-            case HUNTER -> season == 2 ? "Попавшая стрела подсвечивает цель." : "Урон стрел усиливается с каждым внутренним уровнем.";
-            case ALCHEMIST -> "Выпитые зелья действуют дольше с каждым внутренним уровнем.";
-            case EXPLORER -> "Скорость растёт, а урон от падения становится меньше.";
-            case BLACKSMITH -> season == 2 ? "Есть шанс сохранить прочность предмета при использовании." : "Ремонт дешевле, снаряжение изнашивается медленнее.";
-        };
-    }
-    private static ItemStack backgroundTile(int slot) {
-        ItemStack tile = item(Material.BLACK_STAINED_GLASS_PANE, " ");
-        ItemMeta meta = tile.getItemMeta();
-        if (meta != null) {
-            meta.setCustomModelData(9100 + slot);
-            tile.setItemMeta(meta);
+        if(slot==45){openHome(player,classes,mastery);return;}
+        int tier=holder.stage;
+        if(slot==49&&!mastery.isTierUnlocked(player,tier)){
+            if(mastery.unlockTier(player,tier))player.sendActionBar(ChatColor.GREEN+"Ступень открыта");
+            openStep(player,tier,classes,mastery);return;
         }
-        return tile;
+        for(int i=0;i<ABILITY_SLOTS.length;i++)if(slot==ABILITY_SLOTS[i]){
+            SkillCatalog.Ability ability=SkillCatalog.forClass(classes.getClass(player),tier).get(i);
+            if(!mastery.isTierUnlocked(player,tier))return;
+            if(ability.active()&&click.isRightClick()&&mastery.getNodeLevel(player,ability.id())>0){
+                mastery.activate(player,ability);return;
+            }
+            if(mastery.buyNode(player,ability))player.sendActionBar(ChatColor.GREEN+"Навык улучшен");
+            openStep(player,tier,classes,mastery);return;
+        }
     }
-    private static ItemStack item(Material type, String name) { return item(type, name, List.of()); }
-    private static ItemStack item(Material type, String name, List<String> lore) {
-        ItemStack stack = new ItemStack(type);
-        ItemMeta meta = stack.getItemMeta();
-        if (meta != null) { meta.setDisplayName(name); meta.setLore(lore); stack.setItemMeta(meta); }
-        return stack;
+    private static void paint(Inventory inv){
+        for(int slot=0;slot<54;slot++){
+            ItemStack tile=item(Material.BLACK_STAINED_GLASS_PANE," ");
+            ItemMeta meta=tile.getItemMeta();if(meta!=null){meta.setCustomModelData(9100+slot);tile.setItemMeta(meta);}inv.setItem(slot,tile);
+        }
+        for(int slot:new int[]{10,16,28,34})inv.setItem(slot,item(Material.AMETHYST_SHARD,ChatColor.LIGHT_PURPLE+"✧"));
     }
-    public static final class MenuHolder implements InventoryHolder {
-        private Inventory inventory;
-        @Override public Inventory getInventory() { return inventory; }
+    private static ItemStack customItem(Material material,int model,String name,List<String> lore){
+        ItemStack stack=item(material,name,lore);ItemMeta meta=stack.getItemMeta();if(meta!=null){meta.setCustomModelData(model);stack.setItemMeta(meta);}return stack;
+    }
+    private static ItemStack item(Material material,String name,List<String> lore){
+        ItemStack stack=new ItemStack(material);ItemMeta meta=stack.getItemMeta();
+        if(meta!=null){meta.setDisplayName(name);meta.setLore(lore);stack.setItemMeta(meta);}return stack;
+    }
+    public static final class MenuHolder implements InventoryHolder{
+        private final int stage;private Inventory inventory;
+        public MenuHolder(int stage){this.stage=stage;}
+        public int stage(){return stage;}
+        @Override public Inventory getInventory(){return inventory;}
     }
 }
