@@ -129,7 +129,8 @@ public final class MasteryGui {
     private static ItemStack customItem(Material material,int model,String name,List<String> lore){
         ItemStack stack=item(material,name,lore);ItemMeta meta=stack.getItemMeta();if(meta!=null){meta.setCustomModelData(model);stack.setItemMeta(meta);}return stack;
     }
-    private static ItemStack item(Material material,String name){return item(material,name,List.of());}\n    private static ItemStack item(Material material,String name,List<String> lore){
+    private static ItemStack item(Material material,String name){return item(material,name,List.of());}
+    private static ItemStack item(Material material,String name,List<String> lore){
         ItemStack stack=new ItemStack(material);ItemMeta meta=stack.getItemMeta();
         if(meta!=null){meta.setDisplayName(name);meta.setLore(lore);stack.setItemMeta(meta);}return stack;
     }
