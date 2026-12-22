@@ -155,7 +155,7 @@ public final class MasteryManager {
     public boolean activate(Player player,SkillCatalog.Ability ability) {
         int level=getNodeLevel(player,ability.id()); if(!ability.active()||level<=0)return false;
         String key=player.getUniqueId()+"|"+ability.id(); long now=System.currentTimeMillis();
-        long cooldown=(60L+30L*ability.tier())*1000L*(level==2?0.9:1.0);
+        long cooldown=(long)((60L+30L*ability.tier())*1000.0*(level==2?0.9:1.0));
         long ready=activeCooldowns.getOrDefault(key,0L);
         if(now<ready){player.sendActionBar("§7Перезарядка: §f"+Math.max(1,(ready-now+999)/1000)+" сек.");return false;}
         int seconds=8+(level-1)*2; PlayerClass pc=plugin.getClassManager().getClass(player);
