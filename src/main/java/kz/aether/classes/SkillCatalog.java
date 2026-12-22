@@ -58,7 +58,7 @@ public final class SkillCatalog {
         List<Ability> result = new ArrayList<>();
         for (int slot = 0; slot < 3; slot++) {
             Kind kind = slot == 0 ? Kind.POWER : slot == 1 ? Kind.UTILITY : Kind.ACTIVE;
-            result.add(new Ability(tier, slot, pc.getId() + ".step" + tier + ".skill" + (slot + 1),
+            result.add(new Ability(tier, slot, pc.getId() + "_step" + tier + "_skill" + (slot + 1),
                     names[tier - 1][slot], descriptions[tier - 1][slot], kind));
         }
         return result;
