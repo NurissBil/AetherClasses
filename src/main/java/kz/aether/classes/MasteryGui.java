@@ -44,11 +44,12 @@ public final class MasteryGui {
                     (current ? ChatColor.AQUA + "◆ " : unlocked ? ChatColor.GREEN + "✦ " : ChatColor.DARK_GRAY + "◇ ")
                             + ChatColor.WHITE + "Сезон " + i, lore));
         }
-        for (int i = 0; i < 10; i++) {
-            Material bar = i < level ? (i == level - 1 ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.LIME_STAINED_GLASS_PANE)
-                    : Material.GRAY_STAINED_GLASS_PANE;
-            inv.setItem(37 + i, item(bar, (i < level ? ChatColor.GREEN : ChatColor.GRAY) + "Уровень " + (i + 1),
-                    List.of(i < level ? ChatColor.GREEN + "Достигнут" : ChatColor.DARK_GRAY + "Ещё впереди")));
+        int filledSegments = (level * 9 + 9) / 10;
+        for (int i = 0; i < 9; i++) {
+            boolean reached = i < filledSegments;
+            Material bar = reached ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
+            inv.setItem(36 + i, item(bar, (reached ? ChatColor.GREEN : ChatColor.GRAY) + "Ход мастерства",
+                    List.of(ChatColor.GRAY + "Уровень " + level + " из 10")));
         }
         int remaining = mastery.pointsToNextLevel(player);
         inv.setItem(49, item(Material.EXPERIENCE_BOTTLE, ChatColor.GREEN + "Следующая ступень",
