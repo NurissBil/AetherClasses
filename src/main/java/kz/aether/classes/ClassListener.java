@@ -3,206 +3,138 @@ package kz.aether.classes;
 import kz.aether.classes.gui.ClassSelectGui;
 import kz.aether.classes.gui.ClassSelectHolder;
 import org.bukkit.ChatColor;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerItemDamageEvent;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.potion.PotionEffectType;
-import java.util.concurrent.ThreadLocalRandom;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
-/**
- * Открывает меню выбора класса новым игрокам, обрабатывает клики
- * по этому меню и применяет бонусы, которые нельзя сделать через
- * простой атрибут (лук, зелья, наковальня).
- */
+/** Handles class selection, capped mastery actions, and passive effects. */
 public final class ClassListener implements Listener {
-    private final java.util.Set<String> seenChunks = new java.util.HashSet<>();
-
     private final AetherClassesPlugin plugin;
     private final ClassManager manager;
+    public ClassListener(AetherClassesPlugin plugin, ClassManager manager) { this.plugin=plugin; this.manager=manager; }
 
-    public ClassListener(AetherClassesPlugin plugin, ClassManager manager) {
-        this.plugin = plugin;
-        this.manager = manager;
+    @EventHandler public void onJoin(PlayerJoinEvent event) {
+        Player player=event.getPlayer();
+        if(!manager.hasClass(player)) plugin.getServer().getScheduler().runTaskLater(plugin,()->{
+            if(player.isOnline()) ClassSelectGui.open(player);
+        },20L);
+        else manager.applyBonuses(player);
     }
+    @EventHandler public void onQuit(PlayerQuitEvent event) { manager.saveData(); plugin.getMasteryManager().save(); }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        Player player = event.getPlayer();
-
-        if (!manager.hasClass(player)) {
-            // Открываем меню через тик, чтобы оно не потерялось
-            // в процессе загрузки игрока на сервере.
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-                if (player.isOnline()) {
-                    ClassSelectGui.open(player);
-                }
-            }, 20L);
-        } else {
-            manager.applyBonuses(player);
-        }
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        manager.saveData();
-        plugin.getMasteryManager().save();
-    }
-
-    @EventHandler
-    public void onInventoryClick(InventoryClickEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof MasteryGui.MenuHolder) {
+    @EventHandler public void onInventoryClick(InventoryClickEvent event) {
+        if(event.getView().getTopInventory().getHolder() instanceof MasteryGui.MenuHolder holder) {
             event.setCancelled(true);
+            if(event.getWhoClicked() instanceof Player player && event.getRawSlot()<event.getView().getTopInventory().getSize())
+                MasteryGui.handleClick(player,holder,event.getRawSlot(),event.getClick(),manager,plugin.getMasteryManager());
             return;
         }
-        if (event.getView().getTopInventory().getType() == InventoryType.ANVIL
-                && event.getRawSlot() == 2 && event.getWhoClicked() instanceof Player smith
-                && manager.getClass(smith) == PlayerClass.BLACKSMITH
-                && event.getCurrentItem() != null) {
-            plugin.getMasteryManager().award(smith, "blacksmith.anvil");
-            return;
-        }
-        if (!(event.getInventory().getHolder() instanceof ClassSelectHolder)) {
-            return;
-        }
-        event.setCancelled(true); // ничего нельзя забрать из этого меню
-
-        if (!(event.getWhoClicked() instanceof Player player)) {
-            return;
-        }
-
-        ItemStack clicked = event.getCurrentItem();
-        PlayerClass chosen = ClassSelectGui.classFromItem(clicked);
-        if (chosen == null) {
-            return;
-        }
-
-        if (manager.hasClass(player)) {
-            player.sendMessage(ChatColor.RED + "У тебя уже есть класс: " + manager.getClass(player).getDisplayName());
-            player.closeInventory();
-            return;
-        }
-
-        manager.setClass(player, chosen);
-        player.closeInventory();
-        player.sendMessage(ChatColor.GREEN + "Ты выбрал специализацию: " + chosen.getDisplayName());
-        player.sendMessage(ChatColor.GRAY + "Посмотреть её снова можно командой /myclass");
-    }
-
-    @EventHandler
-    public void onMobKill(EntityDeathEvent event) {
-        Player killer = event.getEntity().getKiller();
-        if (killer != null && manager.getClass(killer) == PlayerClass.WARRIOR) {
-            plugin.getMasteryManager().award(killer, "warrior.kill");
-            if (plugin.getMasteryManager().getSeason(killer) >= 2) {
-                killer.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 0, true, false, false));
+        if(event.getInventory().getHolder() instanceof ClassSelectHolder) {
+            event.setCancelled(true);
+            if(!(event.getWhoClicked() instanceof Player player)) return;
+            PlayerClass chosen=ClassSelectGui.classFromItem(event.getCurrentItem());
+            if(chosen==null)return;
+            if(manager.hasClass(player)) {
+                player.sendMessage(ChatColor.RED+"У тебя уже есть класс: "+manager.getClass(player).getDisplayName());
+                player.closeInventory();return;
             }
+            manager.setClass(player,chosen);player.closeInventory();
+            player.sendMessage(ChatColor.GREEN+"Ты выбрал специализацию: "+chosen.getDisplayName());
+            player.sendMessage(ChatColor.GRAY+"Древо способностей — /myclass");
+            return;
         }
+        if(event.getView().getTopInventory().getType()==InventoryType.ANVIL && event.getRawSlot()==2
+                && event.getWhoClicked() instanceof Player smith && manager.getClass(smith)==PlayerClass.BLACKSMITH
+                && event.getCurrentItem()!=null)
+            plugin.getMasteryManager().award(smith,"blacksmith-repair",null);
     }
 
-    @EventHandler
-    public void onExplore(PlayerMoveEvent event) {
-        if (event.getTo() == null || manager.getClass(event.getPlayer()) != PlayerClass.EXPLORER) return;
-        String key = event.getPlayer().getUniqueId() + ":" + event.getTo().getWorld().getName() + ":" + event.getTo().getChunk().getX() + ":" + event.getTo().getChunk().getZ();
-        if (seenChunks.add(key)) plugin.getMasteryManager().award(event.getPlayer(), "explorer.new-chunk");
+    @EventHandler public void onMobKill(EntityDeathEvent event) {
+        PlayerClass killerClass=event.getEntity().getKiller()==null?null:manager.getClass(event.getEntity().getKiller());
+        Player killer=event.getEntity().getKiller();
+        if(killer==null)return;
+        if(event.getEntity() instanceof Player victim && killerClass==PlayerClass.WARRIOR) {
+            plugin.getMasteryManager().award(killer,"warrior-player",victim.getUniqueId().toString());return;
+        }
+        if(killerClass==PlayerClass.WARRIOR && event.getEntity() instanceof Monster
+                && event.getEntity().getEntitySpawnReason()==org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL)
+            plugin.getMasteryManager().award(killer,"warrior-mob",event.getEntity().getUniqueId().toString());
     }
-
-    // --- Охотник: бонус урона от стрел ---
-
-    @EventHandler(priority = EventPriority.NORMAL)
-    public void onArrowDamage(EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Arrow arrow)) {
-            return;
-        }
-        if (!(arrow.getShooter() instanceof Player shooter)) {
-            return;
-        }
-        if (manager.getClass(shooter) != PlayerClass.HUNTER) {
-            return;
-        }
-        event.setDamage(event.getDamage() * (1.15 + 0.03 * plugin.getMasteryManager().getPower(shooter)));
-        plugin.getMasteryManager().award(shooter, "hunter.arrow-hit");
-        if (plugin.getMasteryManager().getSeason(shooter) >= 2 && event.getEntity() instanceof LivingEntity target) {
-            int duration = 40 * (plugin.getMasteryManager().getSeason(shooter) - 1);
-            target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, duration, 0, true, false, true));
+    @EventHandler(priority=EventPriority.NORMAL) public void onArrowDamage(EntityDamageByEntityEvent event) {
+        if(!(event.getDamager() instanceof Arrow arrow)||!(arrow.getShooter() instanceof Player shooter)
+                ||manager.getClass(shooter)!=PlayerClass.HUNTER||!(event.getEntity() instanceof LivingEntity target))return;
+        int power=plugin.getMasteryManager().getPowerLevels(shooter);
+        int utility=plugin.getMasteryManager().getUtilityLevels(shooter);
+        event.setDamage(event.getDamage()*(1.15+power*0.006+utility*0.003));
+        if(target instanceof Player || target instanceof Monster monster
+                && monster.getEntitySpawnReason()==org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL)
+            plugin.getMasteryManager().award(shooter,"hunter-hit",target.getUniqueId().toString());
+    }
+    @EventHandler public void onPotionDrink(PlayerItemConsumeEvent event) {
+        Player player=event.getPlayer();
+        if(manager.getClass(player)==PlayerClass.ALCHEMIST&&event.getItem().getType()==org.bukkit.Material.POTION)
+            plugin.getMasteryManager().award(player,"alchemist-potion",null);
+    }
+    @EventHandler public void onPotionEffect(EntityPotionEffectEvent event) {
+        if(!(event.getEntity() instanceof Player player)||manager.getClass(player)!=PlayerClass.ALCHEMIST
+                ||event.getCause()!=EntityPotionEffectEvent.Cause.POTION_DRINK
+                ||(event.getAction()!=EntityPotionEffectEvent.Action.ADDED&&event.getAction()!=EntityPotionEffectEvent.Action.CHANGED))return;
+        PotionEffect effect=event.getNewEffect();if(effect==null)return;
+        boolean negative=isNegative(effect.getType());
+        double multiplier=negative?Math.max(0.5,1.0-0.02*plugin.getMasteryManager().getUtilityLevels(player))
+                :1.5+0.015*plugin.getMasteryManager().getPowerLevels(player);
+        PotionEffect adjusted=new PotionEffect(effect.getType(),Math.max(1,(int)Math.round(effect.getDuration()*multiplier)),
+                effect.getAmplifier(),effect.isAmbient(),effect.hasParticles(),effect.hasIcon());
+        event.setCancelled(true);player.addPotionEffect(adjusted);
+    }
+    private boolean isNegative(PotionEffectType type) {
+        return type.equals(PotionEffectType.POISON)||type.equals(PotionEffectType.WEAKNESS)
+                ||type.equals(PotionEffectType.SLOWNESS)||type.equals(PotionEffectType.MINING_FATIGUE)
+                ||type.equals(PotionEffectType.WITHER)||type.equals(PotionEffectType.BLINDNESS)
+                ||type.equals(PotionEffectType.NAUSEA)||type.equals(PotionEffectType.HUNGER);
+    }
+    @EventHandler public void onExplore(PlayerMoveEvent event) {
+        if(event.getTo()==null||manager.getClass(event.getPlayer())!=PlayerClass.EXPLORER
+                ||event.getFrom().getChunk().equals(event.getTo().getChunk()))return;
+        String key=event.getTo().getWorld().getName()+":"+event.getTo().getChunk().getX()+":"+event.getTo().getChunk().getZ();
+        plugin.getMasteryManager().award(event.getPlayer(),"explorer-chunk",key);
+    }
+    @EventHandler public void onFallDamage(EntityDamageEvent event) {
+        if(event.getCause()==EntityDamageEvent.DamageCause.FALL&&event.getEntity() instanceof Player player
+                &&manager.getClass(player)==PlayerClass.EXPLORER) {
+            double reduction=Math.min(0.50,plugin.getMasteryManager().getUtilityLevels(player)*0.02);
+            event.setDamage(event.getDamage()*(1-reduction));
         }
     }
-
-    // --- Алхимик: более долгие эффекты зелий, которые он выпил сам ---
-
-    @EventHandler
-    public void onPotionEffect(EntityPotionEffectEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-        if (event.getAction() != EntityPotionEffectEvent.Action.ADDED
-                && event.getAction() != EntityPotionEffectEvent.Action.CHANGED) {
-            return;
-        }
-        if (event.getCause() != EntityPotionEffectEvent.Cause.POTION_DRINK) {
-            return;
-        }
-        if (manager.getClass(player) != PlayerClass.ALCHEMIST) {
-            return;
-        }
-        PotionEffect newEffect = event.getNewEffect();
-        if (newEffect == null) {
-            return;
-        }
-        plugin.getMasteryManager().award(player, "alchemist.potion-drink");
-        int extendedDuration = (int) Math.round(newEffect.getDuration() * (1.5 + 0.10 * plugin.getMasteryManager().getPower(player)));
-        PotionEffect extended = new PotionEffect(
-                newEffect.getType(), extendedDuration, newEffect.getAmplifier(),
-                newEffect.isAmbient(), newEffect.hasParticles(), newEffect.hasIcon()
-        );
-        event.setCancelled(true);
-        player.addPotionEffect(extended);
+    @EventHandler public void onItemDamage(PlayerItemDamageEvent event) {
+        Player player=event.getPlayer();if(manager.getClass(player)!=PlayerClass.BLACKSMITH)return;
+        int ranks=plugin.getMasteryManager().getUtilityLevels(player);
+        if(ranks>0&&Math.random()<Math.min(0.25,ranks*0.01))event.setCancelled(true);
     }
-
-    @EventHandler
-    public void onFallDamage(EntityDamageEvent event) {
-        if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player player)
-                || manager.getClass(player) != PlayerClass.EXPLORER) return;
-        event.setDamage(event.getDamage() * Math.max(0.5, 1.0 - 0.10 * plugin.getMasteryManager().getPower(player)));
-    }
-
-    @EventHandler
-    public void onItemDamage(PlayerItemDamageEvent event) {
-        Player player = event.getPlayer();
-        if (manager.getClass(player) != PlayerClass.BLACKSMITH) return;
-        double chance = plugin.getMasteryManager().getPower(player) * 5.0;
-        if (ThreadLocalRandom.current().nextDouble(100.0) < chance) event.setCancelled(true);
-    }
-
-    // --- Кузнец: дешевле ремонт на наковальне ---
-
-    @EventHandler
-    public void onPrepareAnvil(PrepareAnvilEvent event) {
-        Player viewer = (Player) event.getView().getPlayer();
-        if (manager.getClass(viewer) != PlayerClass.BLACKSMITH) {
-            return;
-        }
-        int cost = event.getView().getRepairCost();
-        if (cost <= 0) {
-            return;
-        }
-        double discount = Math.max(0.25, 0.50 - 0.05 * plugin.getMasteryManager().getPower(viewer));
-        int discounted = Math.max(1, (int) Math.round(cost * discount));
-        event.getView().setRepairCost(discounted);
+    @EventHandler public void onPrepareAnvil(PrepareAnvilEvent event) {
+        if(!(event.getView().getPlayer() instanceof Player viewer)||manager.getClass(viewer)!=PlayerClass.BLACKSMITH)return;
+        int cost=event.getView().getRepairCost();if(cost<=0)return;
+        double discount=Math.max(0.25,0.50-plugin.getMasteryManager().getPowerLevels(viewer)*0.01);
+        event.getView().setRepairCost(Math.max(1,(int)Math.ceil(cost*discount)));
     }
 }
