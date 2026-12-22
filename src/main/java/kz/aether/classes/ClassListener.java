@@ -56,6 +56,7 @@ public final class ClassListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         manager.saveData();
+        plugin.getMasteryManager().save();
     }
 
     @EventHandler
@@ -167,7 +168,7 @@ public final class ClassListener implements Listener {
         if (cost <= 0) {
             return;
         }
-        int discount = Math.max(0.25, 0.50 - 0.05 * plugin.getMasteryManager().getPower(viewer));
+        double discount = Math.max(0.25, 0.50 - 0.05 * plugin.getMasteryManager().getPower(viewer));
         int discounted = Math.max(1, (int) Math.round(cost * discount));
         event.getView().setRepairCost(discounted);
     }
