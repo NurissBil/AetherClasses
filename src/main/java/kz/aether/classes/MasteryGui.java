@@ -68,10 +68,7 @@ public final class MasteryGui {
 
     private static void paintFrame(Inventory inv) {
         for (int slot = 0; slot < inv.getSize(); slot++) {
-            int row = slot / 9, col = slot % 9;
-            boolean edge = row == 0 || row == 5 || col == 0 || col == 8;
-            inv.setItem(slot, item(edge ? Material.CYAN_STAINED_GLASS_PANE : Material.BLACK_STAINED_GLASS_PANE,
-                    edge ? ChatColor.DARK_AQUA + "✦" : " "));
+            inv.setItem(slot, backgroundTile(slot));
         }
         for (int slot : new int[]{10, 16, 28, 34}) inv.setItem(slot, item(Material.AMETHYST_SHARD, ChatColor.LIGHT_PURPLE + "✧"));
     }
@@ -93,6 +90,15 @@ public final class MasteryGui {
             case EXPLORER -> "Скорость растёт, а урон от падения становится меньше.";
             case BLACKSMITH -> season == 2 ? "Есть шанс сохранить прочность предмета при использовании." : "Ремонт дешевле, снаряжение изнашивается медленнее.";
         };
+    }
+    private static ItemStack backgroundTile(int slot) {
+        ItemStack tile = item(Material.BLACK_STAINED_GLASS_PANE, " ");
+        ItemMeta meta = tile.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(9100 + slot);
+            tile.setItemMeta(meta);
+        }
+        return tile;
     }
     private static ItemStack item(Material type, String name) { return item(type, name, List.of()); }
     private static ItemStack item(Material type, String name, List<String> lore) {
