@@ -2,7 +2,7 @@ package kz.aether.classes;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
+import org.bukkit.Material;\nimport org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
@@ -122,12 +122,12 @@ public final class MasteryGui {
     private static void paint(Inventory inv){
         for(int slot=0;slot<54;slot++){
             ItemStack tile=item(Material.BLACK_STAINED_GLASS_PANE," ");
-            ItemMeta meta=tile.getItemMeta();if(meta!=null){meta.setCustomModelData(9100+slot);tile.setItemMeta(meta);}inv.setItem(slot,tile);
+            ItemMeta meta=tile.getItemMeta();if(meta!=null){meta.setItemModel(new NamespacedKey("aetherclasses","mastery_tile_"+slot));tile.setItemMeta(meta);}inv.setItem(slot,tile);
         }
         for(int slot:new int[]{10,16,28,34})inv.setItem(slot,item(Material.AMETHYST_SHARD,ChatColor.LIGHT_PURPLE+"✧"));
     }
     private static ItemStack customItem(Material material,int model,String name,List<String> lore){
-        ItemStack stack=item(material,name,lore);ItemMeta meta=stack.getItemMeta();if(meta!=null){meta.setCustomModelData(model);stack.setItemMeta(meta);}return stack;
+        ItemStack stack=item(material,name,lore);ItemMeta meta=stack.getItemMeta();if(meta!=null){meta.setItemModel(new NamespacedKey("aetherclasses","class_"+(model/100-1)+"_season_"+(model%100)));stack.setItemMeta(meta);}return stack;
     }
     private static ItemStack item(Material material,String name){return item(material,name,List.of());}
     private static ItemStack item(Material material,String name,List<String> lore){
