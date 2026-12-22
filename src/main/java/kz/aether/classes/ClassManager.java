@@ -64,9 +64,9 @@ public final class ClassManager {
         }
 
         switch (pc) {
-            case WARRIOR -> addModifier(player, Attribute.ATTACK_DAMAGE, attackKey, 0.10 + 0.02 * (plugin.getMasteryManager().getSeason(player) - 1),
+            case WARRIOR -> addModifier(player, Attribute.ATTACK_DAMAGE, attackKey, 0.10 + 0.02 * plugin.getMasteryManager().getPower(player),
                     AttributeModifier.Operation.ADD_SCALAR);
-            case EXPLORER -> addModifier(player, Attribute.MOVEMENT_SPEED, speedKey, 0.08 + 0.01 * (plugin.getMasteryManager().getSeason(player) - 1),
+            case EXPLORER -> addModifier(player, Attribute.MOVEMENT_SPEED, speedKey, 0.08 + 0.01 * plugin.getMasteryManager().getPower(player),
                     AttributeModifier.Operation.ADD_SCALAR);
             default -> {
                 // Охотник, Алхимик и Кузнец реализованы через события,
