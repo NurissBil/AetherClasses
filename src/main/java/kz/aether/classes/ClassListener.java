@@ -9,6 +9,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.potion.PotionEffectType;
+import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -98,7 +103,12 @@ public final class ClassListener implements Listener {
     @EventHandler
     public void onMobKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (killer != null && manager.getClass(killer) == PlayerClass.WARRIOR) plugin.getMasteryManager().award(killer, "warrior.kill");
+        if (killer != null && manager.getClass(killer) == PlayerClass.WARRIOR) {
+            plugin.getMasteryManager().award(killer, "warrior.kill");
+            if (plugin.getMasteryManager().getSeason(killer) >= 2) {
+                killer.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 0, true, false, false));
+            }
+        }
     }
 
     @EventHandler
@@ -123,6 +133,10 @@ public final class ClassListener implements Listener {
         }
         event.setDamage(event.getDamage() * (1.15 + 0.03 * plugin.getMasteryManager().getPower(shooter)));
         plugin.getMasteryManager().award(shooter, "hunter.arrow-hit");
+        if (plugin.getMasteryManager().getSeason(shooter) >= 2 && event.getEntity() instanceof LivingEntity target) {
+            int duration = 40 * (plugin.getMasteryManager().getSeason(shooter) - 1);
+            target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, duration, 0, true, false, true));
+        }
     }
 
     // --- Алхимик: более долгие эффекты зелий, которые он выпил сам ---
@@ -154,6 +168,21 @@ public final class ClassListener implements Listener {
         );
         event.setCancelled(true);
         player.addPotionEffect(extended);
+    }
+
+    @EventHandler
+    public void onFallDamage(EntityDamageEvent event) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player player)
+                || manager.getClass(player) != PlayerClass.EXPLORER) return;
+        event.setDamage(event.getDamage() * Math.max(0.5, 1.0 - 0.10 * plugin.getMasteryManager().getPower(player)));
+    }
+
+    @EventHandler
+    public void onItemDamage(PlayerItemDamageEvent event) {
+        Player player = event.getPlayer();
+        if (manager.getClass(player) != PlayerClass.BLACKSMITH) return;
+        double chance = plugin.getMasteryManager().getPower(player) * 5.0;
+        if (ThreadLocalRandom.current().nextDouble(100.0) < chance) event.setCancelled(true);
     }
 
     // --- Кузнец: дешевле ремонт на наковальне ---
