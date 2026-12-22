@@ -13,7 +13,9 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
-import org.bukkit.event.player.PlayerJoinEvent;\nimport org.bukkit.event.player.PlayerMoveEvent;\nimport org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -23,7 +25,8 @@ import org.bukkit.potion.PotionEffect;
  * по этому меню и применяет бонусы, которые нельзя сделать через
  * простой атрибут (лук, зелья, наковальня).
  */
-public final class ClassListener implements Listener {\n    private final java.util.Set<String> seenChunks = new java.util.HashSet<>();
+public final class ClassListener implements Listener {
+    private final java.util.Set<String> seenChunks = new java.util.HashSet<>();
 
     private final AetherClassesPlugin plugin;
     private final ClassManager manager;
@@ -91,7 +94,20 @@ public final class ClassListener implements Listener {\n    private final java.u
         player.sendMessage(ChatColor.GRAY + "Посмотреть её снова можно командой /myclass");
     }
 
-    @EventHandler\n    public void onMobKill(EntityDeathEvent event) {\n        Player killer = event.getEntity().getKiller();\n        if (killer != null && manager.getClass(killer) == PlayerClass.WARRIOR) plugin.getMasteryManager().award(killer, "warrior.kill");\n    }\n\n    @EventHandler\n    public void onExplore(PlayerMoveEvent event) {\n        if (event.getTo() == null || manager.getClass(event.getPlayer()) != PlayerClass.EXPLORER) return;\n        String key = event.getPlayer().getUniqueId() + ":" + event.getTo().getWorld().getName() + ":" + event.getTo().getChunk().getX() + ":" + event.getTo().getChunk().getZ();\n        if (seenChunks.add(key)) plugin.getMasteryManager().award(event.getPlayer(), "explorer.new-chunk");\n    }\n\n    // --- Охотник: бонус урона от стрел ---
+    @EventHandler
+    public void onMobKill(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer != null && manager.getClass(killer) == PlayerClass.WARRIOR) plugin.getMasteryManager().award(killer, "warrior.kill");
+    }
+
+    @EventHandler
+    public void onExplore(PlayerMoveEvent event) {
+        if (event.getTo() == null || manager.getClass(event.getPlayer()) != PlayerClass.EXPLORER) return;
+        String key = event.getPlayer().getUniqueId() + ":" + event.getTo().getWorld().getName() + ":" + event.getTo().getChunk().getX() + ":" + event.getTo().getChunk().getZ();
+        if (seenChunks.add(key)) plugin.getMasteryManager().award(event.getPlayer(), "explorer.new-chunk");
+    }
+
+    // --- Охотник: бонус урона от стрел ---
 
     @EventHandler(priority = EventPriority.NORMAL)
     public void onArrowDamage(EntityDamageByEntityEvent event) {
@@ -104,7 +120,8 @@ public final class ClassListener implements Listener {\n    private final java.u
         if (manager.getClass(shooter) != PlayerClass.HUNTER) {
             return;
         }
-        event.setDamage(event.getDamage() * (1.15 + 0.03 * plugin.getMasteryManager().getPower(shooter)));\n        plugin.getMasteryManager().award(shooter, "hunter.arrow-hit");
+        event.setDamage(event.getDamage() * (1.15 + 0.03 * plugin.getMasteryManager().getPower(shooter)));
+        plugin.getMasteryManager().award(shooter, "hunter.arrow-hit");
     }
 
     // --- Алхимик: более долгие эффекты зелий, которые он выпил сам ---
@@ -128,7 +145,8 @@ public final class ClassListener implements Listener {\n    private final java.u
         if (newEffect == null) {
             return;
         }
-        plugin.getMasteryManager().award(player, "alchemist.potion-drink");\n        int extendedDuration = (int) Math.round(newEffect.getDuration() * (1.5 + 0.10 * (plugin.getMasteryManager().getSeason(player) - 1)));
+        plugin.getMasteryManager().award(player, "alchemist.potion-drink");
+        int extendedDuration = (int) Math.round(newEffect.getDuration() * (1.5 + 0.10 * plugin.getMasteryManager().getPower(player)));
         PotionEffect extended = new PotionEffect(
                 newEffect.getType(), extendedDuration, newEffect.getAmplifier(),
                 newEffect.isAmbient(), newEffect.hasParticles(), newEffect.hasIcon()
@@ -149,7 +167,8 @@ public final class ClassListener implements Listener {\n    private final java.u
         if (cost <= 0) {
             return;
         }
-        plugin.getMasteryManager().award(viewer, "blacksmith.anvil");\n        int discount = Math.max(0.25, 0.50 - 0.05 * plugin.getMasteryManager().getPower(viewer));\n        int discounted = Math.max(1, (int) Math.round(cost * discount));
+        int discount = Math.max(0.25, 0.50 - 0.05 * plugin.getMasteryManager().getPower(viewer));
+        int discounted = Math.max(1, (int) Math.round(cost * discount));
         event.getView().setRepairCost(discounted);
     }
 }
