@@ -66,6 +66,10 @@ public final class ClassListener implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof MasteryGui.MenuHolder) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getView().getTopInventory().getType() == InventoryType.ANVIL
                 && event.getRawSlot() == 2 && event.getWhoClicked() instanceof Player smith
                 && manager.getClass(smith) == PlayerClass.BLACKSMITH
