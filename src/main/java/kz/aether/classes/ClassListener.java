@@ -11,6 +11,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerJoinEvent;\nimport org.bukkit.event.player.PlayerMoveEvent;\nimport org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -56,6 +57,13 @@ public final class ClassListener implements Listener {\n    private final java.u
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getView().getTopInventory().getType() == InventoryType.ANVIL
+                && event.getRawSlot() == 2 && event.getWhoClicked() instanceof Player smith
+                && manager.getClass(smith) == PlayerClass.BLACKSMITH
+                && event.getCurrentItem() != null) {
+            plugin.getMasteryManager().award(smith, "blacksmith.anvil");
+            return;
+        }
         if (!(event.getInventory().getHolder() instanceof ClassSelectHolder)) {
             return;
         }
