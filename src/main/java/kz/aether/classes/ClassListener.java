@@ -104,7 +104,7 @@ public final class ClassListener implements Listener {\n    private final java.u
         if (manager.getClass(shooter) != PlayerClass.HUNTER) {
             return;
         }
-        event.setDamage(event.getDamage() * (1.15 + 0.03 * (plugin.getMasteryManager().getSeason(shooter) - 1)));\n        plugin.getMasteryManager().award(shooter, "hunter.arrow-hit");
+        event.setDamage(event.getDamage() * (1.15 + 0.03 * plugin.getMasteryManager().getPower(shooter)));\n        plugin.getMasteryManager().award(shooter, "hunter.arrow-hit");
     }
 
     // --- Алхимик: более долгие эффекты зелий, которые он выпил сам ---
@@ -149,7 +149,7 @@ public final class ClassListener implements Listener {\n    private final java.u
         if (cost <= 0) {
             return;
         }
-        plugin.getMasteryManager().award(viewer, "blacksmith.anvil");\n        int discount = Math.max(0.25, 0.50 - 0.05 * (plugin.getMasteryManager().getSeason(viewer) - 1));\n        int discounted = Math.max(1, (int) Math.round(cost * discount));
+        plugin.getMasteryManager().award(viewer, "blacksmith.anvil");\n        int discount = Math.max(0.25, 0.50 - 0.05 * plugin.getMasteryManager().getPower(viewer));\n        int discounted = Math.max(1, (int) Math.round(cost * discount));
         event.getView().setRepairCost(discounted);
     }
 }
