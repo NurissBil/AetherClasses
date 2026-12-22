@@ -1,47 +1,8 @@
 package kz.aether.classes;
-
 import org.bukkit.plugin.java.JavaPlugin;
-
-/**
- * Главный класс плагина "Специализации" для AETHER SMP.
- *
- * При первом входе игрок выбирает один из пяти классов (Воин, Охотник,
- * Алхимик, Исследователь, Кузнец) через GUI-меню и получает пассивный
- * бонус. Выбор фиксируется навсегда, сбросить может только админ.
- */
 public final class AetherClassesPlugin extends JavaPlugin {
-
-    private ClassManager classManager;
-
-    @Override
-    public void onEnable() {
-        this.classManager = new ClassManager(this);
-        this.classManager.loadData();
-
-        getServer().getPluginManager().registerEvents(new ClassListener(this, classManager), this);
-
-        ClassCommand classCommand = new ClassCommand(classManager);
-        getCommand("class").setExecutor(classCommand);
-        getCommand("class").setTabCompleter(classCommand);
-
-        getCommand("myclass").setExecutor(new MyClassCommand(classManager));
-
-        // Если сервер перезапускают, пока игроки уже внутри (reload),
-        // переналожим бонусы тем, кто онлайн.
-        getServer().getOnlinePlayers().forEach(classManager::applyBonuses);
-
-        getLogger().info("AetherClasses включён.");
-    }
-
-    @Override
-    public void onDisable() {
-        if (classManager != null) {
-            classManager.saveData();
-        }
-        getLogger().info("AetherClasses выключен, данные сохранены.");
-    }
-
-    public ClassManager getClassManager() {
-        return classManager;
-    }
+ private ClassManager classManager; private MasteryManager masteryManager;
+ @Override public void onEnable(){saveDefaultConfig();classManager=new ClassManager(this);masteryManager=new MasteryManager(this);classManager.loadData();masteryManager.load();getServer().getPluginManager().registerEvents(new ClassListener(this,classManager),this);ClassCommand command=new ClassCommand(classManager);getCommand("class").setExecutor(command);getCommand("class").setTabCompleter(command);getCommand("myclass").setExecutor(new MyClassCommand(classManager,masteryManager));getServer().getOnlinePlayers().forEach(classManager::applyBonuses);getLogger().info("AetherClasses и мастерство включены.");}
+ @Override public void onDisable(){if(classManager!=null)classManager.saveData();if(masteryManager!=null)masteryManager.save();}
+ public ClassManager getClassManager(){return classManager;} public MasteryManager getMasteryManager(){return masteryManager;}
 }
