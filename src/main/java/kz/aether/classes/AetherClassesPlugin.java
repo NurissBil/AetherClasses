@@ -30,7 +30,7 @@ public final class AetherClassesPlugin extends JavaPlugin {
         try (var stream=getResource("config.yml")) {
             if (stream==null) return;
             YamlConfiguration defaults=YamlConfiguration.loadConfiguration(new InputStreamReader(stream,StandardCharsets.UTF_8));
-            for (String key:defaults.getKeys(true)) if (!defaults.isConfigurationSection(key) && !getConfig().contains(key))
+            for (String key:defaults.getKeys(true)) if (!defaults.isConfigurationSection(key) && !getConfig().isSet(key))
                 getConfig().set(key,defaults.get(key));
             saveConfig();
         } catch (Exception ex) { getLogger().warning("Не удалось добавить новые параметры config.yml: "+ex.getMessage()); }
