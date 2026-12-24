@@ -37,7 +37,7 @@ public final class MasteryGui {
             if(tier>1)lore.add(ChatColor.GRAY+"Цена открытия: "+SkillCatalog.unlockFee(mastery.plugin(),tier)+" очков");
             if(!unlocked)lore.add(ChatColor.DARK_GRAY+"Нажми, чтобы посмотреть требования");
             int model=(pc.ordinal()+1)*100+tier;
-            inv.setItem(STEP_SLOTS[tier-1],customItem(Material.AMETHYST_SHARD,model,
+            inv.setItem(STEP_SLOTS[tier-1],item(Material.AMETHYST_SHARD,
                     (unlocked?ChatColor.GREEN+"◆ ":ChatColor.DARK_GRAY+"◇ ")+ChatColor.WHITE+"Ступень "+tier+" · "+SkillCatalog.tierName(mastery.plugin(),tier),lore));
         }
         inv.setItem(49,item(Material.EXPERIENCE_BOTTLE,ChatColor.GOLD+"Как получать мастерство",
@@ -127,7 +127,7 @@ public final class MasteryGui {
     }
     private static void paint(Inventory inv){
         for(int slot=0;slot<54;slot++){
-            ItemStack tile=item(Material.BLACK_STAINED_GLASS_PANE," ");
+            ItemStack tile=item(Material.BLACK_CONCRETE," ");
             ItemMeta meta=tile.getItemMeta();if(meta!=null){meta.setItemModel(new NamespacedKey("aetherclasses","mastery_tile_"+slot));tile.setItemMeta(meta);}inv.setItem(slot,tile);
         }
         for(int slot:new int[]{10,16,28,34})inv.setItem(slot,item(Material.AMETHYST_SHARD,ChatColor.LIGHT_PURPLE+"✧"));
