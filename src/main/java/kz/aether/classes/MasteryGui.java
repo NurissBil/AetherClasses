@@ -78,7 +78,6 @@ public final class MasteryGui {
                     String trigger=ability.triggerItem().replace('_',' ').toLowerCase();
                     lore.add(ChatColor.LIGHT_PURPLE+(ability.sneak()?"Shift + ПКМ":"ПКМ")+" с предметом: "+trigger);
                     lore.add(ChatColor.GRAY+"Перезарядка: "+ability.cooldownSeconds()+" сек.");
-                    lore.add(ChatColor.DARK_GRAY+"ПКМ по значку — использовать");
                     lore.add(ChatColor.DARK_GRAY+"ЛКМ по значку — улучшить");
                 } else lore.add(ChatColor.DARK_GRAY+"ЛКМ — улучшить");
             }
@@ -108,8 +107,7 @@ public final class MasteryGui {
         if(holder.stage==0){
             for(int tier=1;tier<=5;tier++)if(slot==STEP_SLOTS[tier-1]){
                 if(tier==1||mastery.isTierUnlocked(player,tier)){openStep(player,tier,classes,mastery);return;}
-                if(mastery.canUnlockTier(player,tier)){mastery.unlockTier(player,tier);openStep(player,tier,classes,mastery);}
-                else openStep(player,tier,classes,mastery);
+                openStep(player,tier,classes,mastery);
                 return;
             }
             return;
@@ -117,15 +115,14 @@ public final class MasteryGui {
         if(slot==45){openHome(player,classes,mastery);return;}
         int tier=holder.stage;
         if(slot==49&&!mastery.isTierUnlocked(player,tier)){
+            if(click!=ClickType.LEFT)return;
             if(mastery.unlockTier(player,tier))player.sendActionBar(ChatColor.GREEN+"Ступень открыта");
             openStep(player,tier,classes,mastery);return;
         }
         for(int i=0;i<ABILITY_SLOTS.length;i++)if(slot==ABILITY_SLOTS[i]){
             SkillCatalog.Ability ability=SkillCatalog.forClass(mastery.plugin(),classes.getClass(player),tier).get(i);
             if(!mastery.isTierUnlocked(player,tier))return;
-            if(ability.active()&&click.isRightClick()&&mastery.getNodeLevel(player,ability.id())>0){
-                mastery.activate(player,ability);return;
-            }
+            if(click!=ClickType.LEFT)return;
             if(mastery.buyNode(player,ability))player.sendActionBar(ChatColor.GREEN+"Навык улучшен");
             openStep(player,tier,classes,mastery);return;
         }
