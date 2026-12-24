@@ -64,16 +64,14 @@ skills:
       steps:
         1:
           power:
-            name: "Воин: Сила 1"
-            description: "Больше урона ближнего боя за уровень."
-            effect: power
+            name: "Тяжёлый удар"
+            description: "Урон ближнего боя повышается."
           utility:
-            name: "Воин: Искусность 1"
-            description: "Укрепляет защиту и выживаемость."
-            effect: utility
+            name: "Стальная стойка"
+            description: "Уменьшает урон от ударов и стрел."
           active:
-            name: "Воин: Приём 1"
-            description: "Боевой клич: усиливает тебя и союзников рядом."
+            name: "Боевой клич"
+            description: "Усиляет тебя и союзников рядом."
             effect: warrior_warcry
             trigger-item: IRON_SWORD
             sneak: false
@@ -83,16 +81,14 @@ skills:
             radius: 6
         2:
           power:
-            name: "Воин: Сила 2"
-            description: "Больше урона ближнего боя за уровень."
-            effect: power
+            name: "Берсерк"
+            description: "Урон ближнего боя повышается."
           utility:
-            name: "Воин: Искусность 2"
-            description: "Укрепляет защиту и выживаемость."
-            effect: utility
+            name: "Крепкая броня"
+            description: "Уменьшает урон от ударов и стрел."
           active:
-            name: "Воин: Приём 2"
-            description: "Боевой клич: усиливает тебя и союзников рядом."
+            name: "Перехват"
+            description: "Даёт сопротивление урону."
             effect: warrior_guard
             trigger-item: SHIELD
             sneak: true
@@ -102,16 +98,14 @@ skills:
             radius: 6
         3:
           power:
-            name: "Воин: Сила 3"
-            description: "Больше урона ближнего боя за уровень."
-            effect: power
+            name: "Ответный удар"
+            description: "Урон ближнего боя повышается."
           utility:
-            name: "Воин: Искусность 3"
-            description: "Укрепляет защиту и выживаемость."
-            effect: utility
+            name: "Живучесть"
+            description: "Уменьшает урон от ударов и стрел."
           active:
-            name: "Воин: Приём 3"
-            description: "Боевой клич: усиливает тебя и союзников рядом."
+            name: "Ударная волна"
+            description: "Даёт силу и скорость."
             effect: warrior_counter
             trigger-item: IRON_AXE
             sneak: false
@@ -121,16 +115,14 @@ skills:
             radius: 6
         4:
           power:
-            name: "Воин: Сила 4"
-            description: "Больше урона ближнего боя за уровень."
-            effect: power
+            name: "Дуэлянт"
+            description: "Урон ближнего боя повышается."
           utility:
-            name: "Воин: Искусность 4"
-            description: "Укрепляет защиту и выживаемость."
-            effect: utility
+            name: "Непоколебимый"
+            description: "Уменьшает урон от ударов и стрел."
           active:
-            name: "Воин: Приём 4"
-            description: "Боевой клич: усиливает тебя и союзников рядом."
+            name: "Героический рывок"
+            description: "Даёт регенерацию тебе и союзникам."
             effect: warrior_rally
             trigger-item: BLAZE_ROD
             sneak: true
@@ -140,16 +132,14 @@ skills:
             radius: 6
         5:
           power:
-            name: "Воин: Сила 5"
-            description: "Больше урона ближнего боя за уровень."
-            effect: power
+            name: "Палач"
+            description: "Урон ближнего боя повышается."
           utility:
-            name: "Воин: Искусность 5"
-            description: "Укрепляет защиту и выживаемость."
-            effect: utility
+            name: "Последний рубеж"
+            description: "Уменьшает урон от ударов и стрел."
           active:
-            name: "Воин: Приём 5"
-            description: "Боевой клич: усиливает тебя и союзников рядом."
+            name: "Ярость героя"
+            description: "Даёт силу и сопротивление."
             effect: warrior_berserk
             trigger-item: NETHERITE_SWORD
             sneak: false
@@ -161,16 +151,14 @@ skills:
       steps:
         1:
           power:
-            name: "Охотник: Сила 1"
-            description: "Усиливает попадания из лука."
-            effect: power
+            name: "Меткий выстрел"
+            description: "Урон стрел из лука повышается."
           utility:
-            name: "Охотник: Искусность 1"
-            description: "Улучшает мобильность и обзор."
-            effect: utility
+            name: "Лёгкая тетива"
+            description: "Дополнительно усиливает урон стрел."
           active:
-            name: "Охотник: Приём 1"
-            description: "Прицельная метка: подсвечивает цель перед тобой."
+            name: "Метка"
+            description: "Подсвечивает цель перед тобой."
             effect: hunter_mark
             trigger-item: BOW
             sneak: false
@@ -180,16 +168,14 @@ skills:
             radius: 6
         2:
           power:
-            name: "Охотник: Сила 2"
-            description: "Усиливает попадания из лука."
-            effect: power
+            name: "Соколиный глаз"
+            description: "Урон стрел из лука повышается."
           utility:
-            name: "Охотник: Искусность 2"
-            description: "Улучшает мобильность и обзор."
-            effect: utility
+            name: "Тихий шаг"
+            description: "Дополнительно усиливает урон стрел."
           active:
-            name: "Охотник: Приём 2"
-            description: "Прицельная метка: подсвечивает цель перед тобой."
+            name: "Рывок охотника"
+            description: "Даёт скорость и ночное зрение."
             effect: hunter_focus
             trigger-item: SPYGLASS
             sneak: true
@@ -199,16 +185,14 @@ skills:
             radius: 6
         3:
           power:
-            name: "Охотник: Сила 3"
-            description: "Усиливает попадания из лука."
-            effect: power
+            name: "Охотничий инстинкт"
+            description: "Урон стрел из лука повышается."
           utility:
-            name: "Охотник: Искусность 3"
-            description: "Улучшает мобильность и обзор."
-            effect: utility
+            name: "Уклонение"
+            description: "Дополнительно усиливает урон стрел."
           active:
-            name: "Охотник: Приём 3"
-            description: "Прицельная метка: подсвечивает цель перед тобой."
+            name: "Ловушка"
+            description: "Замедляет цель перед тобой."
             effect: hunter_snare
             trigger-item: CROSSBOW
             sneak: false
@@ -218,16 +202,14 @@ skills:
             radius: 6
         4:
           power:
-            name: "Охотник: Сила 4"
-            description: "Усиливает попадания из лука."
-            effect: power
+            name: "Смертельная точность"
+            description: "Урон стрел из лука повышается."
           utility:
-            name: "Охотник: Искусность 4"
-            description: "Улучшает мобильность и обзор."
-            effect: utility
+            name: "Запас стрел"
+            description: "Дополнительно усиливает урон стрел."
           active:
-            name: "Охотник: Приём 4"
-            description: "Прицельная метка: подсвечивает цель перед тобой."
+            name: "Ночной прицел"
+            description: "Даёт ночное зрение."
             effect: hunter_night_sight
             trigger-item: FEATHER
             sneak: true
@@ -237,16 +219,14 @@ skills:
             radius: 6
         5:
           power:
-            name: "Охотник: Сила 5"
-            description: "Усиливает попадания из лука."
-            effect: power
+            name: "Мастер охоты"
+            description: "Урон стрел из лука повышается."
           utility:
-            name: "Охотник: Искусность 5"
-            description: "Улучшает мобильность и обзор."
-            effect: utility
+            name: "Ветер в спину"
+            description: "Дополнительно усиливает урон стрел."
           active:
-            name: "Охотник: Приём 5"
-            description: "Прицельная метка: подсвечивает цель перед тобой."
+            name: "Знак добычи"
+            description: "Даёт невидимость и скорость."
             effect: hunter_evasive
             trigger-item: COMPASS
             sneak: false
@@ -258,16 +238,14 @@ skills:
       steps:
         1:
           power:
-            name: "Алхимик: Сила 1"
-            description: "Усиливает полезный эффект выпитых зелий."
-            effect: power
+            name: "Долгое действие"
+            description: "Продлевает полезные зелья."
           utility:
-            name: "Алхимик: Искусность 1"
-            description: "Снижает действие негативных эффектов."
-            effect: utility
+            name: "Крепкий организм"
+            description: "Сокращает негативные эффекты зелий."
           active:
-            name: "Алхимик: Приём 1"
-            description: "Очищает эффекты и восстанавливает здоровье."
+            name: "Очищение"
+            description: "Снимает негативные эффекты."
             effect: alchemist_cleanse
             trigger-item: POTION
             sneak: false
@@ -277,16 +255,14 @@ skills:
             radius: 6
         2:
           power:
-            name: "Алхимик: Сила 2"
-            description: "Усиливает полезный эффект выпитых зелий."
-            effect: power
+            name: "Точная дозировка"
+            description: "Продлевает полезные зелья."
           utility:
-            name: "Алхимик: Искусность 2"
-            description: "Снижает действие негативных эффектов."
-            effect: utility
+            name: "Иммунитет"
+            description: "Сокращает негативные эффекты зелий."
           active:
-            name: "Алхимик: Приём 2"
-            description: "Очищает эффекты и восстанавливает здоровье."
+            name: "Эликсир бодрости"
+            description: "Даёт регенерацию."
             effect: alchemist_regen
             trigger-item: GLASS_BOTTLE
             sneak: true
@@ -296,16 +272,14 @@ skills:
             radius: 6
         3:
           power:
-            name: "Алхимик: Сила 3"
-            description: "Усиливает полезный эффект выпитых зелий."
-            effect: power
+            name: "Сильный состав"
+            description: "Продлевает полезные зелья."
           utility:
-            name: "Алхимик: Искусность 3"
-            description: "Снижает действие негативных эффектов."
-            effect: utility
+            name: "Бережный расход"
+            description: "Сокращает негативные эффекты зелий."
           active:
-            name: "Алхимик: Приём 3"
-            description: "Очищает эффекты и восстанавливает здоровье."
+            name: "Общее зелье"
+            description: "Даёт регенерацию тебе и союзникам."
             effect: alchemist_allies
             trigger-item: BLAZE_POWDER
             sneak: false
@@ -315,16 +289,14 @@ skills:
             radius: 6
         4:
           power:
-            name: "Алхимик: Сила 4"
-            description: "Усиливает полезный эффект выпитых зелий."
-            effect: power
+            name: "Глубокая вытяжка"
+            description: "Продлевает полезные зелья."
           utility:
-            name: "Алхимик: Искусность 4"
-            description: "Снижает действие негативных эффектов."
-            effect: utility
+            name: "Чистая кровь"
+            description: "Сокращает негативные эффекты зелий."
           active:
-            name: "Алхимик: Приём 4"
-            description: "Очищает эффекты и восстанавливает здоровье."
+            name: "Туман алхимика"
+            description: "Даёт огнестойкость."
             effect: alchemist_fire
             trigger-item: HONEY_BOTTLE
             sneak: true
@@ -334,16 +306,14 @@ skills:
             radius: 6
         5:
           power:
-            name: "Алхимик: Сила 5"
-            description: "Усиливает полезный эффект выпитых зелий."
-            effect: power
+            name: "Философский камень"
+            description: "Продлевает полезные зелья."
           utility:
-            name: "Алхимик: Искусность 5"
-            description: "Снижает действие негативных эффектов."
-            effect: utility
+            name: "Последний резерв"
+            description: "Сокращает негативные эффекты зелий."
           active:
-            name: "Алхимик: Приём 5"
-            description: "Очищает эффекты и восстанавливает здоровье."
+            name: "Эликсир жизни"
+            description: "Лечит и снимает негативные эффекты."
             effect: alchemist_life
             trigger-item: DRAGON_BREATH
             sneak: false
@@ -355,16 +325,14 @@ skills:
       steps:
         1:
           power:
-            name: "Исследователь: Сила 1"
-            description: "Увеличивает скорость передвижения."
-            effect: power
+            name: "Лёгкая поступь"
+            description: "Повышает скорость передвижения."
           utility:
-            name: "Исследователь: Искусность 1"
-            description: "Снижает урон от падения."
-            effect: utility
+            name: "Мягкая посадка"
+            description: "Уменьшает урон от падения."
           active:
-            name: "Исследователь: Приём 1"
-            description: "Порыв ветра: ускоряет и смягчает падение."
+            name: "Порыв ветра"
+            description: "Даёт скорость передвижения."
             effect: explorer_dash
             trigger-item: COMPASS
             sneak: false
@@ -374,16 +342,14 @@ skills:
             radius: 6
         2:
           power:
-            name: "Исследователь: Сила 2"
-            description: "Увеличивает скорость передвижения."
-            effect: power
+            name: "Проводник"
+            description: "Повышает скорость передвижения."
           utility:
-            name: "Исследователь: Искусность 2"
-            description: "Снижает урон от падения."
-            effect: utility
+            name: "Выносливость"
+            description: "Уменьшает урон от падения."
           active:
-            name: "Исследователь: Приём 2"
-            description: "Порыв ветра: ускоряет и смягчает падение."
+            name: "Крылья странника"
+            description: "Даёт медленное падение."
             effect: explorer_slowfall
             trigger-item: FEATHER
             sneak: true
@@ -393,16 +359,14 @@ skills:
             radius: 6
         3:
           power:
-            name: "Исследователь: Сила 3"
-            description: "Увеличивает скорость передвижения."
-            effect: power
+            name: "Тихий след"
+            description: "Повышает скорость передвижения."
           utility:
-            name: "Исследователь: Искусность 3"
-            description: "Снижает урон от падения."
-            effect: utility
+            name: "Крепкие ноги"
+            description: "Уменьшает урон от падения."
           active:
-            name: "Исследователь: Приём 3"
-            description: "Порыв ветра: ускоряет и смягчает падение."
+            name: "Чутьё пути"
+            description: "Даёт ночное зрение."
             effect: explorer_nightvision
             trigger-item: SPYGLASS
             sneak: false
@@ -412,16 +376,14 @@ skills:
             radius: 6
         4:
           power:
-            name: "Исследователь: Сила 4"
-            description: "Увеличивает скорость передвижения."
-            effect: power
+            name: "Следопыт"
+            description: "Повышает скорость передвижения."
           utility:
-            name: "Исследователь: Искусность 4"
-            description: "Снижает урон от падения."
-            effect: utility
+            name: "Ночной взгляд"
+            description: "Уменьшает урон от падения."
           active:
-            name: "Исследователь: Приём 4"
-            description: "Порыв ветра: ускоряет и смягчает падение."
+            name: "Рывок сквозь чащу"
+            description: "Даёт прыгучесть и скорость."
             effect: explorer_leap
             trigger-item: ENDER_PEARL
             sneak: true
@@ -431,16 +393,14 @@ skills:
             radius: 6
         5:
           power:
-            name: "Исследователь: Сила 5"
-            description: "Увеличивает скорость передвижения."
-            effect: power
+            name: "Великий скиталец"
+            description: "Повышает скорость передвижения."
           utility:
-            name: "Исследователь: Искусность 5"
-            description: "Снижает урон от падения."
-            effect: utility
+            name: "Невесомость"
+            description: "Уменьшает урон от падения."
           active:
-            name: "Исследователь: Приём 5"
-            description: "Порыв ветра: ускоряет и смягчает падение."
+            name: "Шаг за горизонт"
+            description: "Даёт скорость и медленное падение."
             effect: explorer_windwalk
             trigger-item: ELYTRA
             sneak: false
@@ -452,16 +412,14 @@ skills:
       steps:
         1:
           power:
-            name: "Кузнец: Сила 1"
-            description: "Снижает расход опыта при ремонте."
-            effect: power
+            name: "Точная ковка"
+            description: "Снижает стоимость ремонта на наковальне."
           utility:
-            name: "Кузнец: Искусность 1"
-            description: "Снижает износ снаряжения."
-            effect: utility
+            name: "Крепкий сплав"
+            description: "Даёт шанс сохранить прочность."
           active:
-            name: "Кузнец: Приём 1"
-            description: "Полевой ремонт: чинит предмет в основной руке."
+            name: "Закалка"
+            description: "Чинит предмет в руке или броню."
             effect: smith_repair
             trigger-item: ANVIL
             sneak: false
@@ -471,16 +429,14 @@ skills:
             radius: 6
         2:
           power:
-            name: "Кузнец: Сила 2"
-            description: "Снижает расход опыта при ремонте."
-            effect: power
+            name: "Экономный ремонт"
+            description: "Снижает стоимость ремонта на наковальне."
           utility:
-            name: "Кузнец: Искусность 2"
-            description: "Снижает износ снаряжения."
-            effect: utility
+            name: "Надёжная броня"
+            description: "Даёт шанс сохранить прочность."
           active:
-            name: "Кузнец: Приём 2"
-            description: "Полевой ремонт: чинит предмет в основной руке."
+            name: "Перековка"
+            description: "Даёт сопротивление урону."
             effect: smith_guard
             trigger-item: IRON_INGOT
             sneak: true
@@ -490,16 +446,14 @@ skills:
             radius: 6
         3:
           power:
-            name: "Кузнец: Сила 3"
-            description: "Снижает расход опыта при ремонте."
-            effect: power
+            name: "Мастер наковальни"
+            description: "Снижает стоимость ремонта на наковальне."
           utility:
-            name: "Кузнец: Искусность 3"
-            description: "Снижает износ снаряжения."
-            effect: utility
+            name: "Прочный инструмент"
+            description: "Даёт шанс сохранить прочность."
           active:
-            name: "Кузнец: Приём 3"
-            description: "Полевой ремонт: чинит предмет в основной руке."
+            name: "Полевой ремонт"
+            description: "Чинит предмет в руке или броню."
             effect: smith_mend
             trigger-item: SMITHING_TEMPLATE
             sneak: false
@@ -509,16 +463,14 @@ skills:
             radius: 6
         4:
           power:
-            name: "Кузнец: Сила 4"
-            description: "Снижает расход опыта при ремонте."
-            effect: power
+            name: "Рунная сталь"
+            description: "Снижает стоимость ремонта на наковальне."
           utility:
-            name: "Кузнец: Искусность 4"
-            description: "Снижает износ снаряжения."
-            effect: utility
+            name: "Экономия материала"
+            description: "Даёт шанс сохранить прочность."
           active:
-            name: "Кузнец: Приём 4"
-            description: "Полевой ремонт: чинит предмет в основной руке."
+            name: "Очищение"
+            description: "Даёт спешку и силу."
             effect: smith_forge
             trigger-item: FLINT_AND_STEEL
             sneak: true
@@ -528,16 +480,14 @@ skills:
             radius: 6
         5:
           power:
-            name: "Кузнец: Сила 5"
-            description: "Снижает расход опыта при ремонте."
-            effect: power
+            name: "Легендарная ковка"
+            description: "Снижает стоимость ремонта на наковальне."
           utility:
-            name: "Кузнец: Искусность 5"
-            description: "Снижает износ снаряжения."
-            effect: utility
+            name: "Вечное лезвие"
+            description: "Даёт шанс сохранить прочность."
           active:
-            name: "Кузнец: Приём 5"
-            description: "Полевой ремонт: чинит предмет в основной руке."
+            name: "Второе рождение"
+            description: "Чинит снаряжение и даёт защиту."
             effect: smith_rebirth
             trigger-item: NETHERITE_INGOT
             sneak: false
