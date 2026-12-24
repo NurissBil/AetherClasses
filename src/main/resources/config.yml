@@ -39,6 +39,8 @@ skills:
     warrior:
       attack-base: 0.10
       attack-per-rank: 0.005
+      defense-cap: 0.12
+      defense-per-rank: 0.004
     hunter:
       arrow-damage-base: 0.15
       arrow-damage-per-rank: 0.004
