@@ -457,7 +457,7 @@ skills:
             name: "Полевой ремонт"
             description: "Чинит предмет в руке или броню."
             effect: smith_mend
-            trigger-item: SMITHING_TEMPLATE
+            trigger-item: NETHERITE_UPGRADE_SMITHING_TEMPLATE
             sneak: false
             cooldown-seconds: 150
             duration-seconds: 11
