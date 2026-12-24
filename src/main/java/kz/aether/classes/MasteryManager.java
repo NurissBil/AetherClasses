@@ -91,6 +91,7 @@ public final class MasteryManager {
         targetTimes.keySet().removeIf(k->k.startsWith(prefix));activeCooldowns.keySet().removeIf(k->k.startsWith(id+"|"));
         if(data!=null)data.set("players."+id,null);save();
     }
+    public AetherClassesPlugin plugin() { return plugin; }
     public int getBalance(Player player) { return balance.getOrDefault(player.getUniqueId(), 0); }
     public int getEarned(Player player) { return earned.getOrDefault(player.getUniqueId(), 0); }
     public boolean isTierUnlocked(Player player, int tier) { return tier == 1 || unlockedTiers.getOrDefault(player.getUniqueId(), Set.of(1)).contains(tier); }
