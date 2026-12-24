@@ -29,10 +29,18 @@ public final class ClassCommand implements CommandExecutor, TabCompleter {
                 if (!sender.hasPermission("aether.class.admin")) { sender.sendMessage(ChatColor.RED+"Нет прав."); return true; }
                 if (args.length<2) { sender.sendMessage(ChatColor.RED+"Использование: /class reset <игрок>"); return true; }
                 Player target=Bukkit.getPlayerExact(args[1]);
-                if (target==null) { sender.sendMessage(ChatColor.RED+"Игрок должен быть в сети."); return true; }
-                classes.clearClass(target); plugin.getMasteryManager().resetPlayer(target);
-                sender.sendMessage(ChatColor.GREEN+"Класс и весь прогресс "+target.getName()+" сброшены.");
-                target.sendMessage(ChatColor.YELLOW+"Администратор сбросил твой класс и весь прогресс. Чтобы выбрать класс снова, напиши /class choose.");
+                if (target!=null) {
+                    classes.clearClass(target);
+                    plugin.getMasteryManager().resetPlayer(target);
+                    sender.sendMessage(ChatColor.GREEN+"Класс и весь прогресс "+target.getName()+" сброшены.");
+                    target.sendMessage(ChatColor.YELLOW+"Администратор сбросил твой класс и весь прогресс. Чтобы выбрать класс снова, напиши /class choose.");
+                } else {
+                    var offline=Bukkit.getOfflinePlayer(args[1]);
+                    if (!offline.hasPlayedBefore()) { sender.sendMessage(ChatColor.RED+"Игрок не найден."); return true; }
+                    classes.clearClass(offline.getUniqueId());
+                    plugin.getMasteryManager().resetPlayer(offline.getUniqueId());
+                    sender.sendMessage(ChatColor.GREEN+"Класс и весь прогресс "+offline.getName()+" сброшены.");
+                }
             }
             case "gui" -> {
                 if (!sender.hasPermission("aether.class.admin")) { sender.sendMessage(ChatColor.RED+"Нет прав."); return true; }
