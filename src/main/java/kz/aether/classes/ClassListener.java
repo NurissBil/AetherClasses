@@ -38,10 +38,15 @@ public final class ClassListener implements Listener {
 
     @EventHandler public void onJoin(PlayerJoinEvent event) {
         Player player=event.getPlayer();
-        if(!manager.hasClass(player)) plugin.getServer().getScheduler().runTaskLater(plugin,()->{
-            if(player.isOnline()) ClassSelectGui.open(player);
-        },20L);
-        else manager.applyBonuses(player);
+        if(!manager.hasClass(player)) {
+            if(manager.wasReset(player)) {
+                player.sendMessage(ChatColor.YELLOW+"Твой класс и прогресс сброшены. Для выбора используй /class choose.");
+                return;
+            }
+            plugin.getServer().getScheduler().runTaskLater(plugin,()->{
+                if(player.isOnline()&&!manager.hasClass(player)&&!manager.wasReset(player)) ClassSelectGui.open(player);
+            },20L);
+        } else manager.applyBonuses(player);
     }
     @EventHandler public void onQuit(PlayerQuitEvent event) { manager.saveData(); plugin.getMasteryManager().save(); }
 
