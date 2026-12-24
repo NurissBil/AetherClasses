@@ -30,6 +30,8 @@ public final class ClassCommand implements CommandExecutor, TabCompleter {
                 if (args.length<2) { sender.sendMessage(ChatColor.RED+"Использование: /class reset <игрок>"); return true; }
                 Player target=Bukkit.getPlayerExact(args[1]);
                 if (target!=null) {
+                    if(target.getOpenInventory().getTopInventory().getHolder() instanceof MasteryGui.MenuHolder
+                            || target.getOpenInventory().getTopInventory().getHolder() instanceof kz.aether.classes.gui.ClassSelectHolder) target.closeInventory();
                     classes.clearClass(target);
                     plugin.getMasteryManager().resetPlayer(target);
                     sender.sendMessage(ChatColor.GREEN+"Класс и весь прогресс "+target.getName()+" сброшены.");
