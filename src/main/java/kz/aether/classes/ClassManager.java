@@ -68,9 +68,9 @@ public final class ClassManager {
         }
 
         switch (pc) {
-            case WARRIOR -> addModifier(player, Attribute.ATTACK_DAMAGE, attackKey, 0.10 + 0.005 * plugin.getMasteryManager().getPowerLevels(player),
+            case WARRIOR -> addModifier(player, Attribute.ATTACK_DAMAGE, attackKey, plugin.getConfig().getDouble("skills.effects.warrior.attack-base",0.10) + plugin.getConfig().getDouble("skills.effects.warrior.attack-per-rank",0.005) * plugin.getMasteryManager().getPowerLevels(player),
                     AttributeModifier.Operation.ADD_SCALAR);
-            case EXPLORER -> addModifier(player, Attribute.MOVEMENT_SPEED, speedKey, 0.08 + 0.002 * plugin.getMasteryManager().getPowerLevels(player),
+            case EXPLORER -> addModifier(player, Attribute.MOVEMENT_SPEED, speedKey, plugin.getConfig().getDouble("skills.effects.explorer.speed-base",0.08) + plugin.getConfig().getDouble("skills.effects.explorer.speed-per-rank",0.002) * plugin.getMasteryManager().getPowerLevels(player),
                     AttributeModifier.Operation.ADD_SCALAR);
             default -> {
                 // Охотник, Алхимик и Кузнец реализованы через события,
