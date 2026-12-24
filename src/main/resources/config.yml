@@ -1,3 +1,7 @@
+# Включи после установки AetherClasses Resource Pack 1.21.4 на клиентах.
+ui:
+  use-resource-pack: false
+
 # Изменения применяются командой /class reload.
 mastery:
   gain:
