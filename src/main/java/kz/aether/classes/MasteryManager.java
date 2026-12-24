@@ -85,11 +85,14 @@ public final class MasteryManager {
         try { data.save(file); } catch (IOException e) { plugin.getLogger().log(Level.SEVERE, "Не удалось сохранить mastery.yml", e); }
     }
 
-    public void resetPlayer(Player player) {
-        UUID id=player.getUniqueId();balance.remove(id);earned.remove(id);nodeLevels.remove(id);unlockedTiers.remove(id);exploredChunks.remove(id);
-        String prefix=id+"|";awardWindows.keySet().removeIf(k->k.startsWith(prefix));actionTimes.keySet().removeIf(k->k.startsWith(prefix));
-        targetTimes.keySet().removeIf(k->k.startsWith(prefix));activeCooldowns.keySet().removeIf(k->k.startsWith(id+"|"));
-        if(data!=null)data.set("players."+id,null);save();
+    public void resetPlayer(Player player) { resetPlayer(player.getUniqueId()); }
+
+    public void resetPlayer(UUID id) {
+        balance.remove(id); earned.remove(id); nodeLevels.remove(id); unlockedTiers.remove(id); exploredChunks.remove(id);
+        String prefix=id+"|"; awardWindows.keySet().removeIf(k->k.startsWith(prefix)); actionTimes.keySet().removeIf(k->k.startsWith(prefix));
+        targetTimes.keySet().removeIf(k->k.startsWith(prefix)); activeCooldowns.keySet().removeIf(k->k.startsWith(id+"|"));
+        if(data!=null) data.set("players."+id,null);
+        save();
     }
     public AetherClassesPlugin plugin() { return plugin; }
     public int getBalance(Player player) { return balance.getOrDefault(player.getUniqueId(), 0); }
