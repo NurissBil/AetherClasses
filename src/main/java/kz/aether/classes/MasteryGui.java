@@ -22,7 +22,7 @@ public final class MasteryGui {
     public static void open(Player player,ClassManager classes,MasteryManager mastery){openHome(player,classes,mastery);}
     private static void openHome(Player player,ClassManager classes,MasteryManager mastery){
         PlayerClass pc=classes.getClass(player);if(pc==null)return;
-        MenuHolder holder=new MenuHolder(0);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv);
+        MenuHolder holder=new MenuHolder(0);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv,mastery);
         inv.setItem(4,item(pc.getIcon(),ChatColor.AQUA+"ТВОЙ ПУТЬ",
                 List.of(ChatColor.WHITE+ChatColor.stripColor(pc.getDisplayName()),ChatColor.GRAY+"Очки мастерства: "+mastery.getBalance(player),
                         ChatColor.DARK_GRAY+"Заработано всего: "+mastery.getEarned(player))));
@@ -37,8 +37,13 @@ public final class MasteryGui {
             if(tier>1)lore.add(ChatColor.GRAY+"Цена открытия: "+SkillCatalog.unlockFee(mastery.plugin(),tier)+" очков");
             if(!unlocked)lore.add(ChatColor.DARK_GRAY+"Нажми, чтобы посмотреть требования");
             int model=(pc.ordinal()+1)*100+tier;
-            inv.setItem(STEP_SLOTS[tier-1],item(Material.AMETHYST_SHARD,
-                    (unlocked?ChatColor.GREEN+"◆ ":ChatColor.DARK_GRAY+"◇ ")+ChatColor.WHITE+"Ступень "+tier+" · "+SkillCatalog.tierName(mastery.plugin(),tier),lore));
+            ItemStack stepIcon=item(Material.AMETHYST_SHARD,
+                    (unlocked?ChatColor.GREEN+"◆ ":ChatColor.DARK_GRAY+"◇ ")+ChatColor.WHITE+"Ступень "+tier+" · "+SkillCatalog.tierName(mastery.plugin(),tier),lore);
+            if(mastery.plugin().getConfig().getBoolean("ui.use-resource-pack",false)){
+                ItemMeta meta=stepIcon.getItemMeta();
+                if(meta!=null){meta.setItemModel(new NamespacedKey("aetherclasses","class_"+pc.ordinal()+"_step_"+tier));stepIcon.setItemMeta(meta);}
+            }
+            inv.setItem(STEP_SLOTS[tier-1],stepIcon);
         }
         inv.setItem(49,item(Material.EXPERIENCE_BOTTLE,ChatColor.GOLD+"Как получать мастерство",
                 List.of(ChatColor.GRAY+"Воин: естественные мобы и игроки",
@@ -51,7 +56,7 @@ public final class MasteryGui {
     }
     private static void openStep(Player player,int tier,ClassManager classes,MasteryManager mastery){
         PlayerClass pc=classes.getClass(player);if(pc==null)return;
-        MenuHolder holder=new MenuHolder(tier);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv);
+        MenuHolder holder=new MenuHolder(tier);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv,mastery);
         boolean unlocked=mastery.isTierUnlocked(player,tier);
         inv.setItem(4,item(pc.getIcon(),ChatColor.AQUA+"СТУПЕНЬ "+tier+" · "+SkillCatalog.tierName(mastery.plugin(),tier).toUpperCase(),
                 List.of(ChatColor.GRAY+"Очки: "+mastery.getBalance(player),
@@ -125,10 +130,14 @@ public final class MasteryGui {
             openStep(player,tier,classes,mastery);return;
         }
     }
-    private static void paint(Inventory inv){
+    private static void paint(Inventory inv,MasteryManager mastery){
         for(int slot=0;slot<54;slot++){
             ItemStack tile=item(Material.BLACK_CONCRETE," ");
-            ItemMeta meta=tile.getItemMeta();if(meta!=null){meta.setItemModel(new NamespacedKey("aetherclasses","mastery_tile_"+slot));tile.setItemMeta(meta);}inv.setItem(slot,tile);
+            if(mastery.plugin().getConfig().getBoolean("ui.use-resource-pack",false)){
+                ItemMeta meta=tile.getItemMeta();
+                if(meta!=null){meta.setItemModel(new NamespacedKey("aetherclasses","mastery_tile_"+slot));tile.setItemMeta(meta);}
+            }
+            inv.setItem(slot,tile);
         }
         for(int slot:new int[]{10,16,28,34})inv.setItem(slot,item(Material.AMETHYST_SHARD,ChatColor.LIGHT_PURPLE+"✧"));
     }
