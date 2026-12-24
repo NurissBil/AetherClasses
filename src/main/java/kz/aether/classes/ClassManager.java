@@ -48,8 +48,12 @@ public final class ClassManager {
     }
 
     public void clearClass(Player player) {
-        playerClasses.remove(player.getUniqueId());
-        applyBonuses(player); // снимет старые бонусы, т.к. класса больше нет
+        clearClass(player.getUniqueId());
+        applyBonuses(player);
+    }
+
+    public void clearClass(UUID id) {
+        playerClasses.remove(id);
         saveData();
     }
 
