@@ -132,6 +132,7 @@ public final class ClassManager {
         if (dataConfig == null) {
             return;
         }
+        dataConfig.set("players", null);
         for (Map.Entry<UUID, PlayerClass> entry : playerClasses.entrySet()) {
             dataConfig.set("players." + entry.getKey(), entry.getValue().getId());
         }
