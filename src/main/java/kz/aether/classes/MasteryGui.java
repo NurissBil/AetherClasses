@@ -28,17 +28,17 @@ public final class MasteryGui {
                         ChatColor.DARK_GRAY+"Заработано всего: "+mastery.getEarned(player))));
         for(int tier=1;tier<=5;tier++){
             boolean unlocked=mastery.isTierUnlocked(player,tier);
-            boolean available=mastery.getEarned(player)>=SkillCatalog.earnedRequirement(tier);
+            boolean available=mastery.getEarned(player)>=SkillCatalog.earnedRequirement(mastery.plugin(),tier);
             List<String> lore=new ArrayList<>();
             lore.add(unlocked?ChatColor.GREEN+"Открыта":available?ChatColor.YELLOW+"Можно открыть":"§8Закрыта");
             lore.add("");
             lore.add(ChatColor.GRAY+"Способности: 2 пассивные, 1 активная");
-            lore.add(ChatColor.GRAY+"Нужно заработать всего: "+SkillCatalog.earnedRequirement(tier));
-            if(tier>1)lore.add(ChatColor.GRAY+"Цена открытия: "+SkillCatalog.unlockFee(tier)+" очков");
+            lore.add(ChatColor.GRAY+"Нужно заработать всего: "+SkillCatalog.earnedRequirement(mastery.plugin(),tier));
+            if(tier>1)lore.add(ChatColor.GRAY+"Цена открытия: "+SkillCatalog.unlockFee(mastery.plugin(),tier)+" очков");
             if(!unlocked)lore.add(ChatColor.DARK_GRAY+"Нажми, чтобы посмотреть требования");
             int model=(pc.ordinal()+1)*100+tier;
             inv.setItem(STEP_SLOTS[tier-1],customItem(Material.AMETHYST_SHARD,model,
-                    (unlocked?ChatColor.GREEN+"◆ ":ChatColor.DARK_GRAY+"◇ ")+ChatColor.WHITE+"Ступень "+tier+" · "+SkillCatalog.tierName(tier),lore));
+                    (unlocked?ChatColor.GREEN+"◆ ":ChatColor.DARK_GRAY+"◇ ")+ChatColor.WHITE+"Ступень "+tier+" · "+SkillCatalog.tierName(mastery.plugin(),tier),lore));
         }
         inv.setItem(49,item(Material.EXPERIENCE_BOTTLE,ChatColor.GOLD+"Как получать мастерство",
                 List.of(ChatColor.GRAY+"Воин: естественные мобы и игроки",
@@ -53,11 +53,11 @@ public final class MasteryGui {
         PlayerClass pc=classes.getClass(player);if(pc==null)return;
         MenuHolder holder=new MenuHolder(tier);Inventory inv=Bukkit.createInventory(holder,54,TITLE);holder.inventory=inv;paint(inv);
         boolean unlocked=mastery.isTierUnlocked(player,tier);
-        inv.setItem(4,item(pc.getIcon(),ChatColor.AQUA+"СТУПЕНЬ "+tier+" · "+SkillCatalog.tierName(tier).toUpperCase(),
+        inv.setItem(4,item(pc.getIcon(),ChatColor.AQUA+"СТУПЕНЬ "+tier+" · "+SkillCatalog.tierName(mastery.plugin(),tier).toUpperCase(),
                 List.of(ChatColor.GRAY+"Очки: "+mastery.getBalance(player),
                         ChatColor.DARK_GRAY+"Всего заработано: "+mastery.getEarned(player),
                         ChatColor.GRAY+"Открой способности и улучшай их.")));
-        List<SkillCatalog.Ability> abilities=SkillCatalog.forClass(pc,tier);
+        List<SkillCatalog.Ability> abilities=SkillCatalog.forClass(mastery.plugin(),pc,tier);
         for(int i=0;i<abilities.size();i++){
             SkillCatalog.Ability ability=abilities.get(i);int level=mastery.getNodeLevel(player,ability.id());
             boolean active=ability.active();List<String> lore=new ArrayList<>();
@@ -86,8 +86,8 @@ public final class MasteryGui {
             boolean can=mastery.canUnlockTier(player,tier);
             inv.setItem(49,item(can?Material.LIME_DYE:Material.GRAY_DYE,
                     can?ChatColor.GREEN+"Открыть ступень":ChatColor.GRAY+"Ступень пока закрыта",
-                    List.of(ChatColor.GRAY+"Нужно заработать: "+SkillCatalog.earnedRequirement(tier),
-                            ChatColor.GRAY+"Цена: "+SkillCatalog.unlockFee(tier)+" очков",
+                    List.of(ChatColor.GRAY+"Нужно заработать: "+SkillCatalog.earnedRequirement(mastery.plugin(),tier),
+                            ChatColor.GRAY+"Цена: "+SkillCatalog.unlockFee(mastery.plugin(),tier)+" очков",
                             ChatColor.GRAY+"У тебя заработано: "+mastery.getEarned(player),
                             ChatColor.GRAY+"Баланс: "+mastery.getBalance(player),
                             can?ChatColor.GREEN+"Нажми, чтобы открыть.":ChatColor.DARK_GRAY+"Продолжай выполнять дела класса.")));
@@ -116,7 +116,7 @@ public final class MasteryGui {
             openStep(player,tier,classes,mastery);return;
         }
         for(int i=0;i<ABILITY_SLOTS.length;i++)if(slot==ABILITY_SLOTS[i]){
-            SkillCatalog.Ability ability=SkillCatalog.forClass(classes.getClass(player),tier).get(i);
+            SkillCatalog.Ability ability=SkillCatalog.forClass(mastery.plugin(),classes.getClass(player),tier).get(i);
             if(!mastery.isTierUnlocked(player,tier))return;
             if(ability.active()&&click.isRightClick()&&mastery.getNodeLevel(player,ability.id())>0){
                 mastery.activate(player,ability);return;
