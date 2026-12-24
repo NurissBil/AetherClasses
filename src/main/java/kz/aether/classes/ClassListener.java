@@ -88,7 +88,7 @@ public final class ClassListener implements Listener {
                 ||manager.getClass(shooter)!=PlayerClass.HUNTER||!(event.getEntity() instanceof LivingEntity target))return;
         int power=plugin.getMasteryManager().getPowerLevels(shooter);
         int utility=plugin.getMasteryManager().getUtilityLevels(shooter);
-        event.setDamage(event.getDamage()*(1.15+power*plugin.getConfig().getDouble("skills.effects.hunter.arrow-damage-per-rank",0.004)+utility*plugin.getConfig().getDouble("skills.effects.hunter.utility-arrow-damage-per-rank",0.002)));
+        event.setDamage(event.getDamage()*(1.0+plugin.getConfig().getDouble("skills.effects.hunter.arrow-damage-base",0.15)+power*plugin.getConfig().getDouble("skills.effects.hunter.arrow-damage-per-rank",0.004)+utility*plugin.getConfig().getDouble("skills.effects.hunter.utility-arrow-damage-per-rank",0.002)));
         if(target instanceof Player || target instanceof Monster monster
                 && monster.getEntitySpawnReason()==org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL)
             plugin.getMasteryManager().award(shooter,"hunter-hit",target.getUniqueId().toString());
@@ -126,8 +126,8 @@ public final class ClassListener implements Listener {
                 ||(event.getAction()!=EntityPotionEffectEvent.Action.ADDED&&event.getAction()!=EntityPotionEffectEvent.Action.CHANGED))return;
         PotionEffect effect=event.getNewEffect();if(effect==null)return;
         boolean negative=isNegative(effect.getType());
-        double multiplier=negative?Math.max(0.5,1.0-0.02*plugin.getMasteryManager().getUtilityLevels(player))
-                :1.5+0.015*plugin.getMasteryManager().getPowerLevels(player);
+        double multiplier=negative?Math.max(plugin.getConfig().getDouble("skills.effects.alchemist.negative-duration-min",0.5),1.0-plugin.getConfig().getDouble("skills.effects.alchemist.negative-reduction-per-rank",0.02)*plugin.getMasteryManager().getUtilityLevels(player))
+                :plugin.getConfig().getDouble("skills.effects.alchemist.duration-base",1.5)+plugin.getConfig().getDouble("skills.effects.alchemist.duration-per-rank",0.015)*plugin.getMasteryManager().getPowerLevels(player);
         PotionEffect adjusted=new PotionEffect(effect.getType(),Math.max(1,(int)Math.round(effect.getDuration()*multiplier)),
                 effect.getAmplifier(),effect.isAmbient(),effect.hasParticles(),effect.hasIcon());
         event.setCancelled(true);player.addPotionEffect(adjusted);
