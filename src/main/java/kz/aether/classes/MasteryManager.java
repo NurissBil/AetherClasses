@@ -85,17 +85,23 @@ public final class MasteryManager {
         try { data.save(file); } catch (IOException e) { plugin.getLogger().log(Level.SEVERE, "Не удалось сохранить mastery.yml", e); }
     }
 
+    public void resetPlayer(Player player) {
+        UUID id=player.getUniqueId();balance.remove(id);earned.remove(id);nodeLevels.remove(id);unlockedTiers.remove(id);exploredChunks.remove(id);
+        String prefix=id+"|";awardWindows.keySet().removeIf(k->k.startsWith(prefix));actionTimes.keySet().removeIf(k->k.startsWith(prefix));
+        targetTimes.keySet().removeIf(k->k.startsWith(prefix));activeCooldowns.keySet().removeIf(k->k.startsWith(id+"|"));
+        if(data!=null)data.set("players."+id,null);save();
+    }
     public int getBalance(Player player) { return balance.getOrDefault(player.getUniqueId(), 0); }
     public int getEarned(Player player) { return earned.getOrDefault(player.getUniqueId(), 0); }
     public boolean isTierUnlocked(Player player, int tier) { return tier == 1 || unlockedTiers.getOrDefault(player.getUniqueId(), Set.of(1)).contains(tier); }
     public boolean canUnlockTier(Player player, int tier) {
         return tier >= 2 && tier <= 5 && !isTierUnlocked(player,tier)
-                && isTierUnlocked(player,tier-1) && getEarned(player) >= SkillCatalog.earnedRequirement(tier)
-                && getBalance(player) >= SkillCatalog.unlockFee(tier);
+                && isTierUnlocked(player,tier-1) && getEarned(player) >= SkillCatalog.earnedRequirement(plugin,tier)
+                && getBalance(player) >= SkillCatalog.unlockFee(plugin,tier);
     }
     public boolean unlockTier(Player player, int tier) {
         if (!canUnlockTier(player,tier)) return false;
-        balance.put(player.getUniqueId(),getBalance(player)-SkillCatalog.unlockFee(tier));
+        balance.put(player.getUniqueId(),getBalance(player)-SkillCatalog.unlockFee(plugin,tier));
         unlockedTiers.computeIfAbsent(player.getUniqueId(),k->new HashSet<>(Set.of(1))).add(tier);
         save(); return true;
     }
@@ -120,7 +126,7 @@ public final class MasteryManager {
     private int getLevels(Player player, SkillCatalog.Kind kind) {
         PlayerClass pc=plugin.getClassManager().getClass(player); if(pc==null)return 0;
         int total=0;
-        for(int tier=1;tier<=5;tier++) for(SkillCatalog.Ability node:SkillCatalog.forClass(pc,tier))
+        for(int tier=1;tier<=5;tier++) for(SkillCatalog.Ability node:SkillCatalog.forClass(plugin,pc,tier))
             if(node.kind()==kind) total+=getNodeLevel(player,node.id());
         return total;
     }
@@ -136,15 +142,19 @@ public final class MasteryManager {
             Set<String> seen=exploredChunks.computeIfAbsent(player.getUniqueId(),k->new HashSet<>());
             if(seen.contains(uniqueTarget))return false;
         }
-        long targetCooldown=switch(action){case "warrior-player"->30*60_000L;case "hunter-hit"->10*60_000L;default->0L;};
+        long targetCooldown=plugin.getConfig().getLong("mastery.anti-farm.target-cooldown-seconds."+action,
+                "warrior-player".equals(action)?1800L:"hunter-hit".equals(action)?600L:0L)*1000L;
         if(targetKey!=null&&targetCooldown>0&&now-targetTimes.getOrDefault(targetKey,0L)<targetCooldown)return false;
-        long cooldown=switch(action){case "alchemist-potion"->120_000L;case "blacksmith-repair"->30_000L;default->0L;};
+        long cooldown=plugin.getConfig().getLong("mastery.anti-farm.action-cooldown-seconds."+action,
+                "alchemist-potion".equals(action)?120L:"blacksmith-repair".equals(action)?30L:0L)*1000L;
         String timeKey=playerId+"|action|"+action;
         if(now-actionTimes.getOrDefault(timeKey,0L)<cooldown)return false;
-        int cap=switch(action){case "warrior-mob","hunter-hit"->10;case "warrior-player"->6;case "alchemist-potion"->4;case "explorer-chunk"->8;case "blacksmith-repair"->6;default->10;};
+        int cap=plugin.getConfig().getInt("mastery.anti-farm.caps."+action,
+                switch(action){case "warrior-mob","hunter-hit"->10;case "warrior-player"->6;case "alchemist-potion"->4;case "explorer-chunk"->8;case "blacksmith-repair"->6;default->10;});
+        long windowMillis=plugin.getConfig().getLong("mastery.anti-farm.window-seconds",600L)*1000L;
         String windowKey=playerId+"|"+action;
         ArrayDeque<Long> times=awardWindows.computeIfAbsent(windowKey,k->new ArrayDeque<>());
-        while(!times.isEmpty()&&now-times.peekFirst()>WINDOW)times.removeFirst();
+        while(!times.isEmpty()&&now-times.peekFirst()>windowMillis)times.removeFirst();
         if(times.size()>=cap)return false;
         times.addLast(now); actionTimes.put(timeKey,now);
         if(targetKey!=null&&targetCooldown>0)targetTimes.put(targetKey,now);
@@ -153,52 +163,57 @@ public final class MasteryManager {
         save(); return true;
     }
     public boolean activate(Player player,SkillCatalog.Ability ability) {
-        int level=getNodeLevel(player,ability.id()); if(!ability.active()||level<=0)return false;
-        String key=player.getUniqueId()+"|"+ability.id(); long now=System.currentTimeMillis();
-        long cooldown=(long)((60L+30L*ability.tier())*1000.0*(level==2?0.9:1.0));
+        int level=getNodeLevel(player,ability.id());
+        if(!ability.active()||level<=0)return false;
+        String key=player.getUniqueId()+"|"+ability.id();long now=System.currentTimeMillis();
+        long cooldown=(long)(ability.cooldownSeconds()*1000.0*(level==2?0.9:1.0));
         long ready=activeCooldowns.getOrDefault(key,0L);
         if(now<ready){player.sendActionBar("§7Перезарядка: §f"+Math.max(1,(ready-now+999)/1000)+" сек.");return false;}
-        int seconds=8+(level-1)*2; PlayerClass pc=plugin.getClassManager().getClass(player);
-        if(pc==PlayerClass.HUNTER&&(ability.tier()==1||ability.tier()==5)){
-            LivingEntity target=lookTarget(player,20);
-            if(target==null){player.sendActionBar("§7Нет цели перед тобой.");return false;}
-            target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,20*(5+seconds/4),0,true,false,true));
-        } else if(pc==PlayerClass.HUNTER&&ability.tier()==3){
-            LivingEntity target=lookTarget(player,16);
-            if(target==null){player.sendActionBar("§7Нет цели перед тобой.");return false;}
-            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,20*(3+level),0,true,true,true));
-        } else if(pc==PlayerClass.ALCHEMIST&&ability.tier()==2){ clearNegativeEffects(player); }
-        else if(pc==PlayerClass.ALCHEMIST&&ability.tier()==5){
-            clearNegativeEffects(player); player.setHealth(Math.min(player.getMaxHealth(),player.getHealth()+4+level*2));
-        } else if(pc==PlayerClass.ALCHEMIST&&ability.tier()==3){
-            for(Entity entity:player.getNearbyEntities(5,3,5)) if(entity instanceof Player ally)
-                ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,20*seconds,0,true,false,true));
-        } else if(pc==PlayerClass.BLACKSMITH&&(ability.tier()==1||ability.tier()==3||ability.tier()==5)){
-            repairHeldItem(player, ability.tier()==5?1.0:ability.tier()==3?0.4+level*0.1:0.2+level*0.1);
-        } else {
-            PotionEffectType effect=activeEffect(pc,ability.tier());
-            int amplifier=(pc==PlayerClass.WARRIOR&&ability.tier()==1||pc==PlayerClass.WARRIOR&&ability.tier()==5)?0:0;
-            player.addPotionEffect(new PotionEffect(effect,20*seconds,amplifier,true,false,true));
-            if(pc==PlayerClass.WARRIOR&&ability.tier()==5)player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE,20*seconds,0,true,false,true));
-            if(pc==PlayerClass.HUNTER&&ability.tier()==5)player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,20*seconds,0,true,false,true));
-            if(pc==PlayerClass.EXPLORER&&ability.tier()==5)player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING,20*seconds,0,true,false,true));
-            if(pc==PlayerClass.WARRIOR&&ability.tier()==1){
-                for(Entity entity:player.getNearbyEntities(6,3,6))if(entity instanceof Player ally)
-                    ally.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH,20*seconds,0,true,false,true));
+        int seconds=ability.durationSeconds()+(level-1)*2;int amplifier=ability.amplifier();int radius=ability.radius();
+        String effect=ability.effect();boolean applied=true;
+        switch(effect){
+            case "warrior_warcry"->{buff(player,PotionEffectType.STRENGTH,seconds,amplifier);nearbyBuff(player,radius,seconds,PotionEffectType.STRENGTH,amplifier);}
+            case "warrior_guard"->buff(player,PotionEffectType.RESISTANCE,seconds,amplifier);
+            case "warrior_counter"->{buff(player,PotionEffectType.STRENGTH,seconds,amplifier);buff(player,PotionEffectType.SPEED,seconds,0);}
+            case "warrior_rally"->{buff(player,PotionEffectType.REGENERATION,seconds,amplifier);nearbyBuff(player,radius,seconds,PotionEffectType.REGENERATION,0);}
+            case "warrior_berserk"->{buff(player,PotionEffectType.STRENGTH,seconds,amplifier+1);buff(player,PotionEffectType.RESISTANCE,seconds,0);}
+            case "hunter_mark","hunter_snare"->{
+                LivingEntity target=lookTarget(player,radius);
+                if(target==null){player.sendActionBar("§7Нет цели перед тобой.");applied=false;}
+                else target.addPotionEffect(new PotionEffect(effect.equals("hunter_mark")?PotionEffectType.GLOWING:PotionEffectType.SLOWNESS,
+                        20*seconds,amplifier,true,true,true));
             }
+            case "hunter_focus"->{buff(player,PotionEffectType.NIGHT_VISION,seconds,0);buff(player,PotionEffectType.SPEED,seconds,0);}
+            case "hunter_night_sight"->buff(player,PotionEffectType.NIGHT_VISION,seconds,0);
+            case "hunter_evasive"->{buff(player,PotionEffectType.INVISIBILITY,seconds,0);buff(player,PotionEffectType.SPEED,seconds,0);}
+            case "alchemist_cleanse"->clearNegativeEffects(player);
+            case "alchemist_regen"->buff(player,PotionEffectType.REGENERATION,seconds,amplifier);
+            case "alchemist_allies"->{buff(player,PotionEffectType.REGENERATION,seconds,amplifier);nearbyBuff(player,radius,seconds,PotionEffectType.REGENERATION,amplifier);}
+            case "alchemist_fire"->buff(player,PotionEffectType.FIRE_RESISTANCE,seconds,0);
+            case "alchemist_life"->{clearNegativeEffects(player);player.setHealth(Math.min(player.getMaxHealth(),player.getHealth()+4+level*2));}
+            case "explorer_dash"->buff(player,PotionEffectType.SPEED,seconds,amplifier);
+            case "explorer_slowfall"->buff(player,PotionEffectType.SLOW_FALLING,seconds,0);
+            case "explorer_nightvision"->buff(player,PotionEffectType.NIGHT_VISION,seconds,0);
+            case "explorer_leap"->{buff(player,PotionEffectType.JUMP_BOOST,seconds,amplifier);buff(player,PotionEffectType.SPEED,seconds,0);}
+            case "explorer_windwalk"->{buff(player,PotionEffectType.SPEED,seconds,amplifier);buff(player,PotionEffectType.SLOW_FALLING,seconds,0);}
+            case "smith_repair"->applied=repairHeldItem(player,0.20+0.12*level);
+            case "smith_guard"->buff(player,PotionEffectType.RESISTANCE,seconds,amplifier);
+            case "smith_mend"->applied=repairHeldItem(player,0.40+0.12*level);
+            case "smith_forge"->{buff(player,PotionEffectType.HASTE,seconds,amplifier);buff(player,PotionEffectType.STRENGTH,seconds,0);}
+            case "smith_rebirth"->{applied=repairHeldItem(player,1.0);buff(player,PotionEffectType.RESISTANCE,seconds,0);}
+            default->{player.sendActionBar("§cНеизвестный эффект. Проверь config.yml.");applied=false;}
         }
-        activeCooldowns.put(key,now+(long)cooldown);
+        if(!applied)return false;
+        activeCooldowns.put(key,now+cooldown);
         player.sendActionBar("§aСпособность применена §7• §f"+ability.name());
         return true;
     }
-    private PotionEffectType activeEffect(PlayerClass pc,int tier){
-        return switch(pc){
-            case WARRIOR -> switch(tier){case 1,5->PotionEffectType.STRENGTH;case 2->PotionEffectType.RESISTANCE;case 3->PotionEffectType.REGENERATION;default->PotionEffectType.SPEED;};
-            case HUNTER -> switch(tier){case 2,5->PotionEffectType.SPEED;case 3->PotionEffectType.JUMP_BOOST;case 4->PotionEffectType.NIGHT_VISION;default->PotionEffectType.SPEED;};
-            case ALCHEMIST -> switch(tier){case 1,3,5->PotionEffectType.REGENERATION;case 2->PotionEffectType.FIRE_RESISTANCE;default->PotionEffectType.STRENGTH;};
-            case EXPLORER -> switch(tier){case 1,5->PotionEffectType.SPEED;case 2->PotionEffectType.SLOW_FALLING;case 3->PotionEffectType.NIGHT_VISION;default->PotionEffectType.JUMP_BOOST;};
-            case BLACKSMITH -> switch(tier){case 2,5->PotionEffectType.RESISTANCE;case 4->PotionEffectType.STRENGTH;default->PotionEffectType.HASTE;};
-        };
+    private void buff(Player player,PotionEffectType type,int seconds,int amplifier){
+        player.addPotionEffect(new PotionEffect(type,20*Math.max(1,seconds),Math.max(0,amplifier),true,false,true));
+    }
+    private void nearbyBuff(Player player,int radius,int seconds,PotionEffectType type,int amplifier){
+        for(Entity entity:player.getNearbyEntities(radius,Math.max(3,radius/2.0),radius))
+            if(entity instanceof Player ally)buff(ally,type,seconds,amplifier);
     }
     private LivingEntity lookTarget(Player player,int range){
         Vector origin=player.getEyeLocation().toVector(), direction=player.getEyeLocation().getDirection().normalize();
@@ -214,8 +229,8 @@ public final class MasteryManager {
                 PotionEffectType.MINING_FATIGUE,PotionEffectType.WITHER,PotionEffectType.BLINDNESS,PotionEffectType.NAUSEA,PotionEffectType.HUNGER))
             player.removePotionEffect(type);
     }
-    private void repairHeldItem(Player player,double fraction){
-        ItemStack item=player.getInventory().getItemInMainHand();if(item.getType().getMaxDurability()<=0||!(item.getItemMeta() instanceof Damageable damageable))return;
-        int current=damageable.getDamage();if(current<=0)return;damageable.setDamage(Math.max(0,current-(int)Math.ceil(item.getType().getMaxDurability()*fraction)));item.setItemMeta(damageable);
+    private boolean repairHeldItem(Player player,double fraction){
+        ItemStack item=player.getInventory().getItemInMainHand();if(item.getType().getMaxDurability()<=0||!(item.getItemMeta() instanceof Damageable damageable))return false;
+        int current=damageable.getDamage();if(current<=0)return false;damageable.setDamage(Math.max(0,current-(int)Math.ceil(item.getType().getMaxDurability()*fraction)));item.setItemMeta(damageable);return true;
     }
 }
