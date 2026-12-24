@@ -216,8 +216,10 @@ public final class MasteryManager {
         player.addPotionEffect(new PotionEffect(type,20*Math.max(1,seconds),Math.max(0,amplifier),true,false,true));
     }
     private void nearbyBuff(Player player,int radius,int seconds,PotionEffectType type,int amplifier){
+        var team=player.getScoreboard().getEntryTeam(player.getName());
+        if(team==null)return;
         for(Entity entity:player.getNearbyEntities(radius,Math.max(3,radius/2.0),radius))
-            if(entity instanceof Player ally)buff(ally,type,seconds,amplifier);
+            if(entity instanceof Player ally && team.hasEntry(ally.getName()))buff(ally,type,seconds,amplifier);
     }
     private LivingEntity lookTarget(Player player,int range){
         Vector origin=player.getEyeLocation().toVector(), direction=player.getEyeLocation().getDirection().normalize();
@@ -234,7 +236,20 @@ public final class MasteryManager {
             player.removePotionEffect(type);
     }
     private boolean repairHeldItem(Player player,double fraction){
-        ItemStack item=player.getInventory().getItemInMainHand();if(item.getType().getMaxDurability()<=0||!(item.getItemMeta() instanceof Damageable damageable))return false;
-        int current=damageable.getDamage();if(current<=0)return false;damageable.setDamage(Math.max(0,current-(int)Math.ceil(item.getType().getMaxDurability()*fraction)));item.setItemMeta(damageable);return true;
+        var inventory=player.getInventory();
+        ItemStack main=inventory.getItemInMainHand(), off=inventory.getItemInOffHand();
+        if(repairStack(main,fraction)){inventory.setItemInMainHand(main);return true;}
+        if(repairStack(off,fraction)){inventory.setItemInOffHand(off);return true;}
+        ItemStack[] armor=inventory.getArmorContents();
+        for(int i=0;i<armor.length;i++) if(repairStack(armor[i],fraction)){
+            inventory.setArmorContents(armor);return true;
+        }
+        return false;
+    }
+    private boolean repairStack(ItemStack item,double fraction){
+        if(item==null||item.getType().getMaxDurability()<=0||!(item.getItemMeta() instanceof Damageable damageable))return false;
+        int current=damageable.getDamage();if(current<=0)return false;
+        damageable.setDamage(Math.max(0,current-(int)Math.ceil(item.getType().getMaxDurability()*fraction)));
+        item.setItemMeta(damageable);return true;
     }
 }
