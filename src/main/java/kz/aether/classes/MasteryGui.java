@@ -106,6 +106,7 @@ public final class MasteryGui {
     }
     public static void handleClick(Player player,MenuHolder holder,int slot,ClickType click,
                                    ClassManager classes,MasteryManager mastery){
+        if(classes.getClass(player)==null){player.closeInventory();return;}
         if(holder.stage==0){
             for(int tier=1;tier<=5;tier++)if(slot==STEP_SLOTS[tier-1]){
                 if(tier==1||mastery.isTierUnlocked(player,tier)){openStep(player,tier,classes,mastery);return;}
