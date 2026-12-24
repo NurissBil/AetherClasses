@@ -140,7 +140,7 @@ public final class MasteryGui {
             case "BLAZE_POWDER" -> "огненный порошок"; case "HONEY_BOTTLE" -> "бутылочка мёда";
             case "DRAGON_BREATH" -> "дыхание дракона"; case "ENDER_PEARL" -> "жемчуг Края";
             case "ELYTRA" -> "элитры"; case "ANVIL" -> "наковальня";
-            case "IRON_INGOT" -> "железный слиток"; case "SMITHING_TEMPLATE" -> "шаблон кузнеца";
+            case "IRON_INGOT" -> "железный слиток"; case "NETHERITE_UPGRADE_SMITHING_TEMPLATE" -> "шаблон кузнеца";
             case "FLINT_AND_STEEL" -> "огниво"; case "NETHERITE_INGOT" -> "незеритовый слиток";
             default -> material.replace('_',' ').toLowerCase();
         };
