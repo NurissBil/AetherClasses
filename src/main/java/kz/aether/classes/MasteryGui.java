@@ -67,7 +67,12 @@ public final class MasteryGui {
             SkillCatalog.Ability ability=abilities.get(i);int level=mastery.getNodeLevel(player,ability.id());
             boolean active=ability.active();List<String> lore=new ArrayList<>();
             lore.add((active?ChatColor.LIGHT_PURPLE+"АКТИВНАЯ":ChatColor.AQUA+"ПАССИВНАЯ"));
-            lore.add(ChatColor.GRAY+ability.description());lore.add("");
+            lore.add(ChatColor.GRAY+ability.description());
+            if(active){
+                lore.add(ChatColor.LIGHT_PURPLE+(ability.sneak()?"Shift + ПКМ":"ПКМ")+" с предметом: "+triggerName(ability.triggerItem()));
+                lore.add(ChatColor.GRAY+"Базовая перезарядка: "+ability.cooldownSeconds()+" сек.");
+            }
+            lore.add("");
             if(!unlocked) lore.add(ChatColor.DARK_GRAY+"Сначала открой эту ступень.");
             else if(level==0){lore.add(ChatColor.YELLOW+"Не открыта");lore.add(ChatColor.GRAY+"Открыть: "+ability.unlockCost()+" очков");}
             else {
@@ -75,9 +80,6 @@ public final class MasteryGui {
                 if(level<ability.maxLevel())lore.add(ChatColor.GRAY+"Следующее улучшение: "+ability.upgradeCost(level)+" очков");
                 else lore.add(ChatColor.GOLD+"Максимальный уровень");
                 if(active){
-                    String trigger=ability.triggerItem().replace('_',' ').toLowerCase();
-                    lore.add(ChatColor.LIGHT_PURPLE+(ability.sneak()?"Shift + ПКМ":"ПКМ")+" с предметом: "+trigger);
-                    lore.add(ChatColor.GRAY+"Перезарядка: "+ability.cooldownSeconds()+" сек.");
                     lore.add(ChatColor.DARK_GRAY+"ЛКМ по значку — улучшить");
                 } else lore.add(ChatColor.DARK_GRAY+"ЛКМ — улучшить");
             }
@@ -126,6 +128,22 @@ public final class MasteryGui {
             if(mastery.buyNode(player,ability))player.sendActionBar(ChatColor.GREEN+"Навык улучшен");
             openStep(player,tier,classes,mastery);return;
         }
+    }
+    private static String triggerName(String material){
+        return switch(material){
+            case "IRON_SWORD" -> "железный меч"; case "SHIELD" -> "щит";
+            case "IRON_AXE" -> "железный топор"; case "BLAZE_ROD" -> "стержень ифрита";
+            case "NETHERITE_SWORD" -> "незеритовый меч"; case "BOW" -> "лук";
+            case "SPYGLASS" -> "подзорная труба"; case "CROSSBOW" -> "арбалет";
+            case "FEATHER" -> "перо"; case "COMPASS" -> "компас";
+            case "POTION" -> "зелье"; case "GLASS_BOTTLE" -> "бутылочка";
+            case "BLAZE_POWDER" -> "огненный порошок"; case "HONEY_BOTTLE" -> "бутылочка мёда";
+            case "DRAGON_BREATH" -> "дыхание дракона"; case "ENDER_PEARL" -> "жемчуг Края";
+            case "ELYTRA" -> "элитры"; case "ANVIL" -> "наковальня";
+            case "IRON_INGOT" -> "железный слиток"; case "SMITHING_TEMPLATE" -> "шаблон кузнеца";
+            case "FLINT_AND_STEEL" -> "огниво"; case "NETHERITE_INGOT" -> "незеритовый слиток";
+            default -> material.replace('_',' ').toLowerCase();
+        };
     }
     private static void paint(Inventory inv,MasteryManager mastery){
         for(int slot=0;slot<54;slot++){
