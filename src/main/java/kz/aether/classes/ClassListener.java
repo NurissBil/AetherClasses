@@ -144,6 +144,16 @@ public final class ClassListener implements Listener {
         String key=event.getTo().getWorld().getName()+":"+event.getTo().getChunk().getX()+":"+event.getTo().getChunk().getZ();
         plugin.getMasteryManager().award(event.getPlayer(),"explorer-chunk",key);
     }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onWarriorDefense(EntityDamageEvent event) {
+        if(!(event.getEntity() instanceof Player player)||manager.getClass(player)!=PlayerClass.WARRIOR)return;
+        var cause=event.getCause();
+        if(cause!=EntityDamageEvent.DamageCause.ENTITY_ATTACK && cause!=EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK
+                && cause!=EntityDamageEvent.DamageCause.PROJECTILE)return;
+        double reduction=Math.min(plugin.getConfig().getDouble("skills.effects.warrior.defense-cap",0.12),
+                plugin.getMasteryManager().getUtilityLevels(player)*plugin.getConfig().getDouble("skills.effects.warrior.defense-per-rank",0.004));
+        event.setDamage(event.getDamage()*(1-Math.max(0,reduction)));
+    }
     @EventHandler public void onFallDamage(EntityDamageEvent event) {
         if(event.getCause()==EntityDamageEvent.DamageCause.FALL&&event.getEntity() instanceof Player player
                 &&manager.getClass(player)==PlayerClass.EXPLORER) {
