@@ -22,6 +22,9 @@ public final class ClassManager {
 
     private final AetherClassesPlugin plugin;
     private final Map<UUID, PlayerClass> playerClasses = new HashMap<>();
+    private final java.util.Set<UUID> resetPlayers = new java.util.HashSet<>();
+
+    public boolean wasReset(Player player) { return resetPlayers.contains(player.getUniqueId()); }
     private final NamespacedKey attackKey;
     private final NamespacedKey speedKey;
     private File dataFile;
@@ -42,6 +45,7 @@ public final class ClassManager {
     }
 
     public void setClass(Player player, PlayerClass playerClass) {
+        resetPlayers.remove(player.getUniqueId());
         playerClasses.put(player.getUniqueId(), playerClass);
         applyBonuses(player);
         saveData();
@@ -54,6 +58,7 @@ public final class ClassManager {
 
     public void clearClass(UUID id) {
         playerClasses.remove(id);
+        resetPlayers.add(id);
         saveData();
     }
 
@@ -117,6 +122,10 @@ public final class ClassManager {
         }
         dataConfig = YamlConfiguration.loadConfiguration(dataFile);
         playerClasses.clear();
+        resetPlayers.clear();
+        for(String id:dataConfig.getStringList("reset-players")) {
+            try { resetPlayers.add(UUID.fromString(id)); } catch(IllegalArgumentException ignored) {}
+        }
         if (dataConfig.isConfigurationSection("players")) {
             for (String uuidStr : dataConfig.getConfigurationSection("players").getKeys(false)) {
                 String classId = dataConfig.getString("players." + uuidStr);
@@ -137,6 +146,7 @@ public final class ClassManager {
             return;
         }
         dataConfig.set("players", null);
+        dataConfig.set("reset-players", resetPlayers.stream().map(UUID::toString).toList());
         for (Map.Entry<UUID, PlayerClass> entry : playerClasses.entrySet()) {
             dataConfig.set("players." + entry.getKey(), entry.getValue().getId());
         }
