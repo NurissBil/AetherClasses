@@ -3,18 +3,17 @@ version: 1.0.0
 main: kz.aether.classes.AetherClassesPlugin
 api-version: "1.21"
 author: AETHER SMP
-description: Выбор специализации (класса) при первом входе на AETHER SMP
+description: Классы и настраиваемое древо мастерства
 
 commands:
   class:
-    description: Управление классами игроков
-    usage: /class <gui|reset> ...
-    permission: aether.class.admin
+    description: Выбор класса и администрирование
+    usage: /class <choose|gui|reset|reload>
   myclass:
-    description: Посмотреть свой текущий класс
+    description: Открыть древо мастерства
     usage: /myclass
 
 permissions:
   aether.class.admin:
-    description: Сброс и управление классами других игроков
+    description: Сброс класса и перезагрузка настроек
     default: op
