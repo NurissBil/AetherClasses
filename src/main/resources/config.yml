@@ -32,10 +32,21 @@ skills:
     utility: {max-level: 5, unlock-base: 7, upgrade-base: 6, upgrade-step: 2}
     active: {max-level: 2, unlock-base: 16, unlock-step-per-tier: 2, upgrade-base: 12, upgrade-step-per-tier: 2, upgrade-step: 0}
   effects:
+    warrior:
+      attack-base: 0.10
+      attack-per-rank: 0.005
     hunter:
+      arrow-damage-base: 0.15
       arrow-damage-per-rank: 0.004
       utility-arrow-damage-per-rank: 0.002
+    alchemist:
+      duration-base: 1.5
+      duration-per-rank: 0.015
+      negative-duration-min: 0.5
+      negative-reduction-per-rank: 0.02
     explorer:
+      speed-base: 0.08
+      speed-per-rank: 0.002
       fall-reduction-cap: 0.5
       fall-reduction-per-rank: 0.015
     blacksmith:
