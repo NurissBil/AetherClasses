@@ -69,8 +69,13 @@ public final class MasteryGui {
                 lore.add(ChatColor.GREEN+"Уровень "+level+"/"+ability.maxLevel());
                 if(level<ability.maxLevel())lore.add(ChatColor.GRAY+"Следующее улучшение: "+ability.upgradeCost(level)+" очков");
                 else lore.add(ChatColor.GOLD+"Максимальный уровень");
-                if(active)lore.add(ChatColor.LIGHT_PURPLE+"ПКМ — использовать · ЛКМ — улучшить");
-                else lore.add(ChatColor.DARK_GRAY+"ЛКМ — улучшить");
+                if(active){
+                    String trigger=ability.triggerItem().replace('_',' ').toLowerCase();
+                    lore.add(ChatColor.LIGHT_PURPLE+(ability.sneak()?"Shift + ПКМ":"ПКМ")+" с предметом: "+trigger);
+                    lore.add(ChatColor.GRAY+"Перезарядка: "+ability.cooldownSeconds()+" сек.");
+                    lore.add(ChatColor.DARK_GRAY+"ПКМ по значку — использовать");
+                    lore.add(ChatColor.DARK_GRAY+"ЛКМ по значку — улучшить");
+                } else lore.add(ChatColor.DARK_GRAY+"ЛКМ — улучшить");
             }
             Material icon=active?Material.ENDER_EYE:(i==0?pc.getIcon():Material.SHIELD);
             inv.setItem(ABILITY_SLOTS[i],item(icon,(level>0?ChatColor.GREEN:ChatColor.WHITE)+ability.name(),lore));
