@@ -204,7 +204,7 @@ public final class MasteryManager {
             case "smith_guard"->buff(player,PotionEffectType.RESISTANCE,seconds,amplifier);
             case "smith_mend"->applied=repairHeldItem(player,0.40+0.12*level);
             case "smith_forge"->{buff(player,PotionEffectType.HASTE,seconds,amplifier);buff(player,PotionEffectType.STRENGTH,seconds,0);}
-            case "smith_rebirth"->{applied=repairHeldItem(player,1.0);buff(player,PotionEffectType.RESISTANCE,seconds,0);}
+            case "smith_rebirth"->{applied=repairHeldItem(player,1.0);if(applied)buff(player,PotionEffectType.RESISTANCE,seconds,0);}
             default->{player.sendActionBar("§cНеизвестный эффект. Проверь config.yml.");applied=false;}
         }
         if(!applied)return false;
@@ -224,7 +224,7 @@ public final class MasteryManager {
     private LivingEntity lookTarget(Player player,int range){
         Vector origin=player.getEyeLocation().toVector(), direction=player.getEyeLocation().getDirection().normalize();
         LivingEntity best=null; double bestDistance=range+1;
-        for(Entity entity:player.getNearbyEntities(range,range,range)) if(entity instanceof LivingEntity living&&entity!=player){
+        for(Entity entity:player.getNearbyEntities(range,range,range)) if(entity instanceof LivingEntity living&&entity!=player&&player.hasLineOfSight(living)){
             Vector delta=living.getEyeLocation().toVector().subtract(origin);double distance=delta.length();
             if(distance<bestDistance&&distance>0&&direction.dot(delta.normalize())>0.965){best=living;bestDistance=distance;}
         }
