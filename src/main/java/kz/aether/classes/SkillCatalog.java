@@ -30,7 +30,7 @@ public final class SkillCatalog {
         {"BOW","SPYGLASS","CROSSBOW","FEATHER","COMPASS"},
         {"POTION","GLASS_BOTTLE","BLAZE_POWDER","HONEY_BOTTLE","DRAGON_BREATH"},
         {"COMPASS","FEATHER","SPYGLASS","ENDER_PEARL","ELYTRA"},
-        {"ANVIL","IRON_INGOT","SMITHING_TEMPLATE","FLINT_AND_STEEL","NETHERITE_INGOT"}
+        {"ANVIL","IRON_INGOT","NETHERITE_UPGRADE_SMITHING_TEMPLATE","FLINT_AND_STEEL","NETHERITE_INGOT"}
     };
     private static final String[][] DEFAULT_DESC={
         {"Усиливает основной навык класса.","Даёт небольшой защитный или вспомогательный бонус.","Активный приём: предмет в руке + ПКМ; перезарядка указана в настройках."}
